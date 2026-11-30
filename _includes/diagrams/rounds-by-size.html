@@ -1,0 +1,95 @@
+<figure class="dg trs" data-trs>
+  <div class="trs-tabs" role="tablist" aria-label="Count review rounds">
+    <button type="button" class="trs-tab is-on" role="tab" aria-selected="true" data-view="pr">per pull request</button>
+    <button type="button" class="trs-tab" role="tab" aria-selected="false" data-view="kl">per 1,000 changed lines</button>
+  </div>
+  <div class="trs-bars" role="img" aria-label="Review rounds by pull request size. Per pull request: 1.1 under 50 lines, 1.4 for 50 to 199, 2.0 for 200 to 599, 3.9 for 600 to 1,499. Per 1,000 changed lines: 46, 12, 5.7 and 4.6."></div>
+  <figcaption class="trs-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.trs{margin:1.75em 0 2em;padding:1.1em 1.2em 1em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.trs-tabs{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;margin-bottom:1.1em}
+.trs-tab{font:inherit;font-size:14px;font-weight:600;padding:.3em .9em;border-radius:1em;border:1px solid var(--dg-stroke);background:var(--dg-surface);color:var(--dg-muted);cursor:pointer}
+.trs-tab.is-on{background:var(--dg-blue);border-color:var(--dg-blue);color:var(--dg-on-color)}
+.trs-row{display:grid;grid-template-columns:6.2em 1fr;align-items:center;gap:.7em;margin:.55em 0}
+.trs-label{font-size:14px;color:var(--dg-muted);text-align:right;white-space:nowrap}
+.trs-track{position:relative;height:28px}
+.trs-bar{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--dg-stroke-strong);transition:width .7s cubic-bezier(.4,0,.2,1),background .5s}
+.trs[data-view="kl"] .trs-bar{background:var(--dg-amber-dot)}
+.trs-val{position:absolute;top:50%;transform:translateY(-50%);padding-left:.45em;font-size:15px;font-weight:650;color:var(--dg-ink);transition:left .7s cubic-bezier(.4,0,.2,1)}
+.trs-status{margin:.8em auto 0;max-width:34em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var SIZES = ['under 50', '50–199', '200–599', '600–1,499'];
+  var VIEWS = {
+    pr: { vals: [1.1, 1.4, 2.0, 3.9], fmt: ['1.1', '1.4', '2.0', '3.9'],
+          text: 'Read per pull request, small looks better: a tiny change almost always merges after one review.' },
+    kl: { vals: [46, 12, 5.7, 4.6], fmt: ['46', '12', '5.7', '4.6'],
+          text: 'Read per amount of change, it flips: the same thousand lines cut into tiny pull requests take about eight times as many rounds.' }
+  };
+
+  function init(fig) {
+    var bars = fig.querySelector('.trs-bars');
+    var status = fig.querySelector('.trs-status');
+    var tabs = [].slice.call(fig.querySelectorAll('.trs-tab'));
+    var rows = SIZES.map(function (s) {
+      var row = document.createElement('div'); row.className = 'trs-row';
+      var l = document.createElement('div'); l.className = 'trs-label'; l.textContent = s;
+      var tr = document.createElement('div'); tr.className = 'trs-track';
+      var b = document.createElement('div'); b.className = 'trs-bar';
+      var v = document.createElement('div'); v.className = 'trs-val';
+      tr.appendChild(b); tr.appendChild(v); row.appendChild(l); row.appendChild(tr); bars.appendChild(row);
+      return { bar: b, val: v };
+    });
+
+    function show(view) {
+      var d = VIEWS[view], max = Math.max.apply(null, d.vals);
+      fig.dataset.view = view;
+      tabs.forEach(function (t) {
+        var on = t.dataset.view === view;
+        t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on);
+      });
+      rows.forEach(function (r, i) {
+        var pct = Math.max(1.5, d.vals[i] / max * 82);
+        r.bar.style.width = pct + '%';
+        r.val.style.left = pct + '%';
+        r.val.textContent = d.fmt[i];
+      });
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = d.text; status.style.opacity = 1; }, 220);
+    }
+
+    var auto = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var timer = null, visible = false, cur = 'pr';
+    function tick() {
+      timer = null;
+      if (!auto || !visible) return;
+      cur = cur === 'pr' ? 'kl' : 'pr';
+      show(cur);
+      timer = setTimeout(tick, 4200);
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        auto = false; if (timer) clearTimeout(timer);
+        cur = t.dataset.view; show(cur);
+      });
+    });
+
+    show('pr');
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && auto && !timer) timer = setTimeout(tick, 3200);
+      }, { threshold: .35 }).observe(fig);
+    }
+  }
+
+  document.querySelectorAll('[data-trs]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

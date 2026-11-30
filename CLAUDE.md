@@ -22,6 +22,30 @@ write and preview a post (front matter, `<!-- readmore -->`, `docker compose up 
 - No relative dates between posts ("two days ago"): a draft often ships days later. Link the earlier post instead
   ("in the previous post").
 
+## Diagrams: every post gets them
+
+A post without visuals is too dry. Add at least one diagram unasked: the flow the post describes (a card's path, a
+review loop) and/or an interactive chart of its key numbers. A screenshot is fine only of a public page
+(datacrash.io/bench); internal TamTam pages show repo names and PR numbers.
+
+- **Format:** an animated, self-contained HTML include, never a static SVG/PNG under `assets/`. One file per diagram in
+  `_includes/diagrams/<name>.html`, embedded with `{% include diagrams/<name>.html %}`. Start from an existing one:
+  `card-flow.html` (stations on a track, a moving chip, a loop back), `review-round.html`, `rounds-by-size.html`
+  (bars that switch between two views), `agent-run.html`.
+- **Structure:** `<figure class="dg xyz" data-xyz>` + `<style>` + `<script>` IIFE. Copy the two `.dg` lines with the
+  shared colour tokens and their `[data-theme="dark"]` overrides unchanged; use only `var(--dg-*)` colours. Give every
+  diagram its own class prefix (`xyz-`), and SVG ids unique on the page.
+- **Behaviour:** a `<figcaption>` narrates each step in one sentence; an `IntersectionObserver` runs the animation only
+  while the figure is on screen; under `prefers-reduced-motion` show the final state with a one-sentence summary; the
+  SVG sits in an `overflow-x:auto` wrapper with `min-width:560px`, so phones scroll it rather than shrink the text.
+  `<title>`/`<desc>` (or `aria-label`) say what the diagram shows.
+- **Content:** the same numbers as the text and the same rules as the post (section below): no repo names, PR numbers,
+  hosts or live state in labels or captions.
+- **Check before handing over:** `docker compose up -d` and open the post on :4001. Without Docker, concatenate the
+  includes into a temporary page in the repo root, serve it with `python3 -m http.server --bind 127.0.0.1`, open it in
+  the browser pane, then delete the page. The pane runs pages in the background, so CSS transitions can look frozen in
+  screenshots: check the state with JavaScript rather than trusting the picture.
+
 ## What never goes into a post
 
 Everything here is public and indexed. Do not publish, in a post, its front matter, an image, alt text, a commit message
