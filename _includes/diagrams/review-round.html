@@ -1,0 +1,211 @@
+<figure class="dg trr" data-trr>
+  <div class="trr-scroll"><svg class="trr-svg" viewBox="0 0 760 236" role="img" aria-labelledby="trr-title trr-desc">
+    <title id="trr-title">One review round</title>
+    <desc id="trr-desc">A new version of a pull request goes through CI and then an automated review. If the review asks for changes, a fix run pushes a new version and the whole round starts again. When the review passes, the pull request merges.</desc>
+    <path class="trr-track" d="M60,120 H690"/>
+    <path class="trr-track" d="M440,120 C440,215 60,215 60,120"/>
+    <path class="trr-trail" d="M60,120 H60"/>
+    <path class="trr-trail trr-trail--loop" d="M440,120 C440,215 60,215 60,120"/>
+    <text class="trr-note trr-note--fix" x="250" y="214" text-anchor="middle">fix run, then a new version</text>
+    <text class="trr-count" x="20" y="24">round 1</text>
+    <g class="trr-stations"></g>
+    <g class="trr-badge"><rect rx="13" height="26"/><text text-anchor="middle" y="18"></text></g>
+    <g class="trr-card"><rect x="-21" y="-13" width="42" height="26" rx="7"/><text text-anchor="middle" y="5">PR</text></g>
+  </svg></div>
+  <figcaption class="trr-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.trr{margin:1.75em 0 2em}
+.trr-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.trr-svg{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.trr-track{fill:none;stroke:var(--dg-line);stroke-width:7;stroke-linecap:round}
+.trr-trail{fill:none;stroke:var(--dg-blue);stroke-width:7;stroke-linecap:round}
+.trr-trail--loop{stroke:var(--dg-amber-dot);opacity:0;transition:opacity .4s}
+.trr-trail--loop.is-on{opacity:1}
+.trr-note{font-size:14px;fill:var(--dg-faint)}
+.trr-count{font-size:16px;font-weight:650;fill:var(--dg-muted)}
+.trr-st circle{fill:var(--dg-surface);stroke:var(--dg-stroke-strong);stroke-width:3;transition:fill .35s,stroke .35s}
+.trr-st text{font-size:17px;font-weight:500;fill:var(--dg-muted);transition:fill .35s}
+.trr-st .trr-sub{font-size:13px;font-weight:400;fill:var(--dg-faint)}
+.trr-st.is-seen circle{fill:var(--dg-blue);stroke:var(--dg-blue)}
+.trr-st.is-fail circle{fill:var(--dg-red);stroke:var(--dg-red)}
+.trr-st.is-here text{fill:var(--dg-ink);font-weight:650}
+.trr-st.is-here .trr-sub{fill:var(--dg-muted);font-weight:400}
+.trr-st.is-end.is-seen circle{fill:var(--dg-green);stroke:var(--dg-green)}
+.trr-card rect{fill:var(--dg-blue);transition:fill .35s}
+.trr-card text{font-size:13px;font-weight:650;fill:var(--dg-on-color)}
+.trr-card.is-fix rect{fill:var(--dg-amber-dot)}
+.trr-card.is-done rect{fill:var(--dg-green)}
+.trr-badge{opacity:0;transition:opacity .3s}
+.trr-badge.is-on{opacity:1}
+.trr-badge text{font-size:14px;font-weight:600}
+.trr-badge.is-fail rect{fill:var(--dg-red-soft)}.trr-badge.is-fail text{fill:var(--dg-red-text)}
+.trr-badge.is-ok rect{fill:var(--dg-green-soft)}.trr-badge.is-ok text{fill:var(--dg-green-text)}
+.trr-tally{display:inline-block;margin-right:.5em;padding:.05em .55em;border-radius:1em;background:var(--dg-blue-soft);color:var(--dg-blue);font-size:14px;font-weight:600;white-space:nowrap}
+.trr-status{margin:.6em auto 0;max-width:34em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var Y = 120;
+  var STATIONS = [['New version', 60, 'pushed'], ['CI', 250, 'all checks, ~7 min'], ['Review', 440, 'once CI is green'], ['Merge', 690, '']];
+  var LOOP = 'M440,120 C440,215 60,215 60,120';
+  var STEPS = [
+    { at: 0, round: 1, text: 'An agent pushes a version of the pull request. Every version starts a round.', wait: 2000 },
+    { at: 1, text: 'CI runs every check on it, about 7 minutes plus any queue in front of it.', wait: 2100 },
+    { at: 2, fail: 'needs changes', text: 'The automated review reads the change and asks for a fix.', wait: 2200 },
+    { at: 0, path: LOOP, fix: true, round: 2, text: 'A fix run addresses the findings and pushes a new version. Round 2 starts from the beginning.', wait: 2300 },
+    { at: 1, text: 'CI runs every check again, in full, however small the fix was.', wait: 2100 },
+    { at: 2, ok: 'looks good', text: 'The review passes. Minor findings would not block it either.', wait: 2100 },
+    { at: 3, done: true, tally: '2 rounds', text: 'Merged: 2 full CI runs, 2 reviews and 1 fix run, whatever the size of the change.', wait: 3400 }
+  ];
+
+  function init(fig) {
+    var svg = fig.querySelector('svg');
+    var card = fig.querySelector('.trr-card');
+    var badge = fig.querySelector('.trr-badge');
+    var status = fig.querySelector('.trr-status');
+    var count = fig.querySelector('.trr-count');
+    var layer = fig.querySelector('.trr-stations');
+    var st = STATIONS.map(function (s, i) {
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'trr-st' + (i === STATIONS.length - 1 ? ' is-end' : ''));
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', s[1]); c.setAttribute('cy', Y); c.setAttribute('r', i === STATIONS.length - 1 ? 12 : 10);
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', s[1]); t.setAttribute('y', Y - 44); t.setAttribute('text-anchor', 'middle');
+      t.textContent = s[0];
+      var u = document.createElementNS(NS, 'text');
+      u.setAttribute('class', 'trr-sub');
+      u.setAttribute('x', s[1]); u.setAttribute('y', Y - 26); u.setAttribute('text-anchor', 'middle');
+      u.textContent = s[2];
+      g.appendChild(c); g.appendChild(t); g.appendChild(u); layer.appendChild(g);
+      return g;
+    });
+    var probe = document.createElementNS(NS, 'path');
+    probe.setAttribute('fill', 'none');
+    svg.appendChild(probe);
+
+    function place(x, y) { card.setAttribute('transform', 'translate(' + x + ',' + y + ')'); }
+    function mark(i, cls, on) { st[i].classList.toggle(cls, on); }
+    function here(i) { st.forEach(function (g, j) { g.classList.toggle('is-here', i === j); }); mark(i, 'is-seen', true); }
+    function say(text, tally) {
+      status.style.opacity = 0;
+      setTimeout(function () {
+        status.textContent = '';
+        if (tally) {
+          var b = document.createElement('span');
+          b.className = 'trr-tally';
+          b.textContent = tally;
+          status.appendChild(b);
+        }
+        status.appendChild(document.createTextNode(text));
+        status.style.opacity = 1;
+      }, 220);
+    }
+    function showBadge(text, kind, x) {
+      var label = badge.querySelector('text');
+      label.textContent = text;
+      var w = Math.ceil(label.getComputedTextLength()) + 26;
+      var r = badge.querySelector('rect');
+      r.setAttribute('width', w); r.setAttribute('x', -w / 2);
+      badge.setAttribute('transform', 'translate(' + x + ',' + (Y + 22) + ')');
+      badge.setAttribute('class', 'trr-badge is-on ' + kind);
+    }
+    function hideBadge() { badge.classList.remove('is-on'); }
+
+    var visible = false, wake = null, cur = 0;
+    function waitVisible() {
+      return visible ? Promise.resolve() : new Promise(function (r) { wake = r; });
+    }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    var trail = fig.querySelector('.trr-trail'), loopTrail = fig.querySelector('.trr-trail--loop'), reach = 60;
+    function move(d, onMain) {
+      probe.setAttribute('d', d);
+      var len = probe.getTotalLength();
+      var dur = Math.max(700, len * 5);
+      return new Promise(function (done) {
+        var t0 = null;
+        function frame(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur);
+          var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          var p = probe.getPointAtLength(len * e);
+          place(p.x, p.y);
+          if (onMain && p.x > reach) { reach = p.x; trail.setAttribute('d', 'M60,120 H' + reach); }
+          if (k < 1) requestAnimationFrame(frame); else done();
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+    function clearStations() { st.forEach(function (g) { g.classList.remove('is-seen', 'is-here', 'is-fail'); }); }
+    function reset() {
+      clearStations();
+      card.classList.remove('is-done', 'is-fix');
+      hideBadge();
+      cur = 0; place(STATIONS[0][1], Y);
+      reach = 60; trail.setAttribute('d', 'M60,120 H60'); loopTrail.classList.remove('is-on');
+      count.textContent = 'round 1';
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      st.forEach(function (g) { g.classList.add('is-seen'); });
+      card.classList.add('is-done');
+      place(STATIONS[3][1], Y);
+      count.textContent = '';
+      status.textContent = 'Every new version of a pull request goes through CI and a review. A review that asks for changes sends it through a fix run and the whole round again.';
+      return;
+    }
+
+    async function run() {
+      for (;;) {
+        reset();
+        for (var i = 0; i < STEPS.length; i++) {
+          var s = STEPS[i];
+          await waitVisible();
+          hideBadge();
+          if (s.at !== cur || s.path) {
+            if (s.path) {
+              card.classList.add('is-fix');
+              loopTrail.classList.add('is-on');
+              await move(s.path, false);
+              loopTrail.classList.remove('is-on');
+              card.classList.remove('is-fix');
+              clearStations();
+              reach = 60; trail.setAttribute('d', 'M60,120 H60');
+            } else {
+              await move('M' + STATIONS[cur][1] + ',' + Y + ' H' + STATIONS[s.at][1], true);
+            }
+            cur = s.at;
+          }
+          if (s.round) count.textContent = 'round ' + s.round;
+          here(cur);
+          if (s.fail) { mark(cur, 'is-fail', true); showBadge(s.fail, 'is-fail', STATIONS[cur][1]); }
+          if (s.ok) showBadge(s.ok, 'is-ok', STATIONS[cur][1]);
+          if (s.done) card.classList.add('is-done');
+          say(s.text, s.tally);
+          await sleep(s.wait);
+        }
+        await sleep(600);
+      }
+    }
+
+    reset();
+    status.textContent = STEPS[0].text;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && wake) { wake(); wake = null; }
+      }, { threshold: .35 }).observe(fig);
+    } else { visible = true; }
+    run();
+  }
+
+  document.querySelectorAll('[data-trr]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
