@@ -1,0 +1,193 @@
+<figure class="dg tvc" data-tvc>
+  <div class="tvc-scroll"><svg class="tvc-svg" viewBox="0 0 760 330" role="img" aria-labelledby="tvc-title tvc-desc">
+    <title id="tvc-title">Verify checks a Definition of done item by item</title>
+    <desc id="tvc-desc">A checklist of five items, each naming where its evidence comes from: CI, a named test, the deploy, a public endpoint and the alert rules. An item that waits seven days is refused at planning and replaced by an alert. Verify reads the evidence for each item. A named test fails, so the card goes back to Work; after the fix every item is met and the issue closes itself.</desc>
+    <text class="tvc-head" x="24" y="30">Definition of done</text>
+    <text class="tvc-head" x="740" y="30" text-anchor="end">Where the evidence comes from</text>
+    <g class="tvc-rows"></g>
+    <g class="tvc-stamp"><rect x="-92" y="-17" width="184" height="34" rx="17"/><text text-anchor="middle" y="6"></text></g>
+  </svg></div>
+  <figcaption class="tvc-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.tvc{margin:1.75em 0 2em}
+.tvc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tvc-svg{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.tvc-head{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;fill:var(--dg-faint)}
+.tvc-item rect.tvc-box{fill:var(--dg-surface);stroke:var(--dg-stroke-strong);stroke-width:2;transition:fill .35s,stroke .35s}
+.tvc-item path.tvc-tick{fill:none;stroke:var(--dg-on-color);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s}
+.tvc-item text.tvc-label{font-size:15px;fill:var(--dg-text);transition:fill .35s,opacity .35s}
+.tvc-item text.tvc-tag{font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;fill:var(--dg-faint);transition:opacity .3s}
+.tvc-item.is-met text.tvc-tag,.tvc-item.is-unmet text.tvc-tag,.tvc-item.is-old text.tvc-tag{opacity:0}
+.tvc-item text.tvc-ev{font-size:12.5px;font-weight:600;opacity:0;transition:opacity .3s}
+.tvc-item line.tvc-wire{stroke:var(--dg-line);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;transition:stroke .3s}
+.tvc-item.is-probe line.tvc-wire{stroke:var(--dg-blue)}
+.tvc-item rect.tvc-src{fill:var(--dg-panel);stroke:var(--dg-line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.tvc-item text.tvc-srct{font-size:14px;font-weight:600;fill:var(--dg-muted)}
+.tvc-item.is-probe rect.tvc-src{fill:var(--dg-blue-soft);stroke:var(--dg-blue)}
+.tvc-item.is-met rect.tvc-box{fill:var(--dg-green);stroke:var(--dg-green)}
+.tvc-item.is-met path.tvc-tick{opacity:1}
+.tvc-item.is-met text.tvc-ev{opacity:1;fill:var(--dg-green-text)}
+.tvc-item.is-unmet rect.tvc-box{fill:var(--dg-red);stroke:var(--dg-red)}
+.tvc-item.is-unmet text.tvc-ev{opacity:1;fill:var(--dg-red-text)}
+.tvc-item.is-old text.tvc-label{fill:var(--dg-faint);text-decoration:line-through}
+.tvc-item.is-old rect.tvc-box{stroke:var(--dg-amber-dot);stroke-dasharray:3 3}
+.tvc-item.is-old text.tvc-ev{opacity:1;fill:var(--dg-amber)}
+.tvc-item.is-hidden{opacity:0}
+.tvc-item{transition:opacity .4s}
+.tvc-chip{fill:var(--dg-blue)}
+.tvc-stamp{opacity:0;transition:opacity .3s}
+.tvc-stamp.is-on{opacity:1}
+.tvc-stamp text{font-size:15px;font-weight:650}
+.tvc-stamp.is-fail rect{fill:var(--dg-red-soft)}.tvc-stamp.is-fail text{fill:var(--dg-red-text)}
+.tvc-stamp.is-ok rect{fill:var(--dg-green-soft)}.tvc-stamp.is-ok text{fill:var(--dg-green-text)}
+.tvc-stamp.is-warn rect{fill:var(--dg-amber-soft)}.tvc-stamp.is-warn text{fill:var(--dg-amber)}
+.tvc-status{margin:.6em auto 0;max-width:34em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var X0 = 24, BOX = 18, SRCX = 572, SRCW = 168, Y0 = 70, ROW = 50;
+  var ITEMS = [
+    { label: 'Unit tests pass on the merge', tag: '(ci: unit)', src: 'CI results', ev: 'met · CI run on the merged commit' },
+    { label: 'Expired links are rejected', tag: '(test: rejects an expired link)', src: 'Test report', ev: 'met · test passed on the merge', fail: 'unmet · test failed on the merge' },
+    { label: 'The merge is deployed', tag: '(deploy: merge)', src: 'Deploy record', ev: 'met · running the merged commit' },
+    { label: 'Health endpoint answers 200', tag: 'https://host/health', src: 'Live HTTP', ev: 'met · 200, body contains ok' },
+    { label: 'Alert loaded, threshold tested', tag: '(alert: …) (test: …)', src: 'Alert rules', ev: 'met · group loaded, test passed', old: 'No errors for 7 days', oldEv: 'refused at planning: waits on the clock' }
+  ];
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function init(fig) {
+    var svg = fig.querySelector('svg');
+    var layer = fig.querySelector('.tvc-rows');
+    var stamp = fig.querySelector('.tvc-stamp');
+    var status = fig.querySelector('.tvc-status');
+    var rows = ITEMS.map(function (it, i) {
+      var y = Y0 + i * ROW;
+      var g = el('g', { 'class': 'tvc-item' }, layer);
+      el('line', { 'class': 'tvc-wire', x1: 470, y1: y, x2: SRCX - 6, y2: y }, g);
+      el('rect', { 'class': 'tvc-box', x: X0, y: y - BOX / 2 - 6, width: BOX, height: BOX, rx: 4 }, g);
+      el('path', { 'class': 'tvc-tick', d: 'M' + (X0 + 4) + ',' + (y - 6) + ' l4,4 l7,-8' }, g);
+      var lab = el('text', { 'class': 'tvc-label', x: X0 + 30, y: y - 2 }, g); lab.textContent = it.label;
+      var tag = el('text', { 'class': 'tvc-tag', x: X0 + 30, y: y + 15 }, g); tag.textContent = it.tag;
+      var ev = el('text', { 'class': 'tvc-ev', x: X0 + 30, y: y + 15 }, g);
+      el('rect', { 'class': 'tvc-src', x: SRCX, y: y - 17, width: SRCW, height: 30, rx: 8 }, g);
+      var st = el('text', { 'class': 'tvc-srct', x: SRCX + SRCW / 2, y: y + 3, 'text-anchor': 'middle' }, g); st.textContent = it.src;
+      return { g: g, y: y, lab: lab, tag: tag, ev: ev, it: it };
+    });
+    var chip = el('circle', { 'class': 'tvc-chip', r: 6, cx: -20, cy: -20 }, svg);
+
+    function state(r, cls) {
+      ['is-met', 'is-unmet', 'is-old', 'is-probe', 'is-hidden'].forEach(function (c) { r.g.classList.remove(c); });
+      if (cls) cls.split(' ').forEach(function (c) { r.g.classList.add(c); });
+    }
+    function setOld(r, on) {
+      r.lab.textContent = on ? r.it.old : r.it.label;
+      r.tag.textContent = on ? '' : r.it.tag;
+      r.ev.textContent = on ? r.it.oldEv : r.it.ev;
+    }
+    function say(t) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
+    }
+    function showStamp(text, kind) {
+      stamp.querySelector('text').textContent = text;
+      stamp.setAttribute('transform', 'translate(275,' + (Y0 + ITEMS.length * ROW - 4) + ')');
+      stamp.setAttribute('class', 'tvc-stamp is-on ' + kind);
+    }
+    function hideStamp() { stamp.classList.remove('is-on'); }
+
+    var visible = false, wake = null;
+    function waitVisible() { return visible ? Promise.resolve() : new Promise(function (r) { wake = r; }); }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function travel(y, from, to, dur) {
+      return new Promise(function (done) {
+        var t0 = null;
+        function frame(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          chip.setAttribute('cx', from + (to - from) * e); chip.setAttribute('cy', y);
+          if (k < 1) requestAnimationFrame(frame); else done();
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+    async function probe(r, result) {
+      await waitVisible();
+      state(r, 'is-probe');
+      await travel(r.y, 476, SRCX - 4, 520);
+      await sleep(200);
+      await travel(r.y, SRCX - 4, 476, 520);
+      chip.setAttribute('cx', -20);
+      if (result === 'unmet') { r.ev.textContent = r.it.fail; state(r, 'is-unmet'); }
+      else { r.ev.textContent = r.it.ev; state(r, 'is-met'); }
+    }
+
+    function reset() {
+      rows.forEach(function (r, i) { setOld(r, false); state(r, i === 4 ? 'is-hidden' : ''); });
+      hideStamp();
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      rows.forEach(function (r) { setOld(r, false); state(r, 'is-met'); });
+      showStamp('Done: issue closed', 'is-ok');
+      status.textContent = 'Every item names where its evidence comes from. Verify reads it for the merged commit; a failure sends the card back to Work, and when every item is met the issue closes itself.';
+      return;
+    }
+
+    async function run() {
+      for (;;) {
+        reset();
+        var old = rows[4];
+        await waitVisible();
+        setOld(old, true); state(old, 'is-old');
+        say('Planning writes the checklist. An item that waits on the clock is refused before any code is written.');
+        await sleep(2600);
+        await waitVisible();
+        setOld(old, false); state(old, '');
+        say('It becomes an alert with a tested threshold: checkable the moment it is deployed.');
+        await sleep(2400);
+        await waitVisible();
+        say('After the deploy, Verify reads each item’s evidence for the merged commit, one by one.');
+        await probe(rows[0], 'met');
+        await probe(rows[1], 'unmet');
+        showStamp('Back to Work', 'is-fail');
+        say('A named test failed on the merge. The card goes back to Work with that failure, not with a vague “please check”.');
+        await sleep(2800);
+        await waitVisible();
+        hideStamp();
+        state(rows[0], ''); state(rows[1], ''); rows[1].ev.textContent = '';
+        say('The fix merges and deploys. Verify starts again from the top: earlier proof was about another commit.');
+        await sleep(2000);
+        for (var i = 0; i < rows.length; i++) await probe(rows[i], 'met');
+        showStamp('Done: issue closed', 'is-ok');
+        say('Every item is met, each with its evidence stored. The issue closes itself.');
+        await sleep(3600);
+      }
+    }
+
+    reset();
+    status.textContent = 'Every item of the checklist names where its evidence comes from.';
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && wake) { wake(); wake = null; }
+      }, { threshold: .35 }).observe(fig);
+    } else { visible = true; }
+    run();
+  }
+
+  document.querySelectorAll('[data-tvc]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
