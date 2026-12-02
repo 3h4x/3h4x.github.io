@@ -1,0 +1,197 @@
+<figure class="dg tvo" data-tvo>
+  <div class="tvo-scroll"><svg class="tvo-svg" viewBox="0 0 760 300" role="img" aria-labelledby="tvo-title tvo-desc">
+    <title id="tvo-title">Where a Verify result sends the card</title>
+    <desc id="tvo-desc">Each checklist item ends met, unmet or unverifiable. All met closes the issue. Anything unmet sends the card back to Work with the failure. An item that cannot be checked follows a policy per capability: audit closes the card as audited with the gap kept visible, required leaves the decision to the owner.</desc>
+    <g class="tvo-tracks"></g>
+    <g class="tvo-nodes"></g>
+    <g class="tvo-card"><rect x="-17" y="-12" width="34" height="24" rx="6"/></g>
+  </svg></div>
+  <div class="tvo-share" aria-hidden="true">
+    <div class="tvo-bar"><span class="tvo-seg tvo-seg--met"></span><span class="tvo-seg tvo-seg--unmet"></span><span class="tvo-seg tvo-seg--owner"></span><span class="tvo-seg tvo-seg--other"></span></div>
+    <div class="tvo-legend"><span class="tvo-key tvo-key--met">met ~46%</span><span class="tvo-key tvo-key--unmet">unmet ~26%</span><span class="tvo-key tvo-key--owner">owner ~25%</span><span class="tvo-key tvo-key--other">other</span></div>
+  </div>
+  <figcaption class="tvo-status"></figcaption>
+  <p class="tvo-sr">In the last 7 days about 46% of Verify runs ended met, about 26% unmet and about a quarter with a decision for the owner.</p>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.tvo{margin:1.75em 0 2em}
+.tvo-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tvo-svg{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.tvo-track{fill:none;stroke:var(--dg-line);stroke-width:6;stroke-linecap:round;transition:stroke .35s}
+.tvo-track.is-on.k-met{stroke:var(--dg-green)}
+.tvo-track.is-on.k-unmet{stroke:var(--dg-red)}
+.tvo-track.is-on.k-gap{stroke:var(--dg-amber-dot)}
+.tvo-node circle{fill:var(--dg-surface);stroke:var(--dg-stroke-strong);stroke-width:3;transition:fill .35s,stroke .35s}
+.tvo-node text{font-size:16px;font-weight:600;fill:var(--dg-muted);transition:fill .35s}
+.tvo-node text.tvo-sub{font-size:13px;font-weight:400;fill:var(--dg-faint)}
+.tvo-node.is-on text{fill:var(--dg-ink)}
+.tvo-node.is-on.k-met circle{fill:var(--dg-green);stroke:var(--dg-green)}
+.tvo-node.is-on.k-unmet circle{fill:var(--dg-red);stroke:var(--dg-red)}
+.tvo-node.is-on.k-gap circle{fill:var(--dg-amber-dot);stroke:var(--dg-amber-dot)}
+.tvo-node.is-on.k-start circle{fill:var(--dg-blue);stroke:var(--dg-blue)}
+.tvo-card rect{fill:var(--dg-blue);transition:fill .3s}
+.tvo-card.k-met rect{fill:var(--dg-green)}
+.tvo-card.k-unmet rect{fill:var(--dg-red)}
+.tvo-card.k-gap rect{fill:var(--dg-amber-dot)}
+.tvo-share{max-width:560px;margin:.4em auto 0;opacity:0;transition:opacity .5s}
+.tvo.is-share .tvo-share{opacity:1}
+.tvo-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--dg-line)}
+.tvo-seg{display:block;width:0;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.tvo-seg--met{background:var(--dg-green)}.tvo-seg--unmet{background:var(--dg-red)}
+.tvo-seg--owner{background:var(--dg-amber-dot)}.tvo-seg--other{background:var(--dg-stroke-strong)}
+.tvo.is-share .tvo-seg--met{width:46%}.tvo.is-share .tvo-seg--unmet{width:26%}
+.tvo.is-share .tvo-seg--owner{width:25%}.tvo.is-share .tvo-seg--other{width:3%}
+.tvo-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em 1.1em;margin-top:.45em;font-size:14px;color:var(--dg-muted);opacity:0;transition:opacity .5s}
+.tvo.is-share .tvo-legend{opacity:1}
+.tvo-key::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.35em;border-radius:2px;vertical-align:-.05em}
+.tvo-key--met::before{background:var(--dg-green)}.tvo-key--unmet::before{background:var(--dg-red)}
+.tvo-key--owner::before{background:var(--dg-amber-dot)}.tvo-key--other::before{background:var(--dg-stroke-strong)}
+.tvo-status{margin:.7em auto 0;max-width:34em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+.tvo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var START = [70, 150];
+  var NODES = {
+    start: { x: 70, y: 150, label: 'Verify', sub: 'every item read', k: 'start' },
+    met: { x: 300, y: 50, label: 'all met', k: 'met' },
+    unmet: { x: 300, y: 150, label: 'something unmet', k: 'unmet' },
+    gap: { x: 300, y: 250, label: 'cannot be checked', k: 'gap' },
+    done: { x: 560, y: 50, label: 'Done', sub: 'issue closes itself', k: 'met' },
+    work: { x: 560, y: 150, label: 'back to Work', sub: 'with the failure', k: 'unmet' },
+    audited: { x: 560, y: 215, label: 'Done, audited', sub: 'gap stays visible as ?', k: 'gap' },
+    owner: { x: 560, y: 280, label: 'owner decides', sub: 'policy says required', k: 'gap' }
+  };
+  var PATHS = {
+    met: 'M70,150 C180,150 190,50 300,50',
+    unmet: 'M70,150 H300',
+    gap: 'M70,150 C180,150 190,250 300,250',
+    done: 'M300,50 H560',
+    work: 'M300,150 H560',
+    audited: 'M300,250 C420,250 440,215 560,215',
+    owner: 'M300,250 C420,250 440,280 560,280'
+  };
+  var ROUTES = [
+    { via: ['met', 'done'], k: 'met', text: 'Every item has matching evidence for the merged commit. The issue closes itself; nobody has to look.' },
+    { via: ['unmet', 'work'], k: 'unmet', text: 'A trustworthy check showed a defect. The card goes back to Work, and the next run starts from that failure.' },
+    { via: ['gap', 'audited'], k: 'gap', text: 'A tool or report is missing and the policy for it says audit: the card closes as audited, not as verified, and the gap stays on the list.' },
+    { via: ['gap', 'owner'], k: 'gap', text: 'The policy for that capability says required: the card waits for the owner instead of guessing.' }
+  ];
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function init(fig) {
+    var svg = fig.querySelector('svg');
+    var card = fig.querySelector('.tvo-card');
+    var status = fig.querySelector('.tvo-status');
+    var tracks = {}, nodes = {};
+    Object.keys(PATHS).forEach(function (k) {
+      var kind = k === 'done' || k === 'met' ? 'met' : (k === 'work' || k === 'unmet' ? 'unmet' : 'gap');
+      tracks[k] = el('path', { 'class': 'tvo-track k-' + kind, d: PATHS[k] }, fig.querySelector('.tvo-tracks'));
+    });
+    Object.keys(NODES).forEach(function (k) {
+      var n = NODES[k], g = el('g', { 'class': 'tvo-node k-' + n.k }, fig.querySelector('.tvo-nodes'));
+      el('circle', { cx: n.x, cy: n.y, r: 10 }, g);
+      var end = n.x > 450, mid = n.x > 200 && n.x < 450;
+      var tx = end ? n.x + 18 : n.x, anchor = end ? 'start' : 'middle';
+      var ty = end ? n.y + (n.sub ? -2 : 5) : n.y - 22;
+      var t = el('text', { x: tx, y: ty, 'text-anchor': anchor }, g); t.textContent = n.label;
+      if (n.sub) { var s = el('text', { 'class': 'tvo-sub', x: tx, y: end ? n.y + 16 : n.y + 32, 'text-anchor': anchor }, g); s.textContent = n.sub; }
+      if (mid) t.setAttribute('y', n.y - 20);
+      nodes[k] = g;
+    });
+    var probe = el('path', { fill: 'none' }, svg);
+
+    function place(x, y) { card.setAttribute('transform', 'translate(' + x + ',' + y + ')'); }
+    function say(t) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
+    }
+    var visible = false, wake = null;
+    function waitVisible() { return visible ? Promise.resolve() : new Promise(function (r) { wake = r; }); }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function move(d) {
+      probe.setAttribute('d', d);
+      var len = probe.getTotalLength(), dur = Math.max(650, len * 4.5);
+      return new Promise(function (done) {
+        var t0 = null;
+        function frame(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          var p = probe.getPointAtLength(len * e); place(p.x, p.y);
+          if (k < 1) requestAnimationFrame(frame); else done();
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+    function clear() {
+      Object.keys(tracks).forEach(function (k) { tracks[k].classList.remove('is-on'); });
+      Object.keys(nodes).forEach(function (k) { nodes[k].classList.remove('is-on'); });
+      card.setAttribute('class', 'tvo-card');
+      place(START[0], START[1]);
+      nodes.start.classList.add('is-on');
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      Object.keys(tracks).forEach(function (k) { tracks[k].classList.add('is-on'); });
+      Object.keys(nodes).forEach(function (k) { nodes[k].classList.add('is-on'); });
+      card.style.display = 'none';
+      fig.classList.add('is-share');
+      status.textContent = 'All met closes the issue, anything unmet goes back to Work, and what cannot be checked is either closed as audited with the gap visible or left to the owner.';
+      return;
+    }
+
+    async function run() {
+      for (;;) {
+        fig.classList.remove('is-share');
+        for (var i = 0; i < ROUTES.length; i++) {
+          var r = ROUTES[i];
+          await waitVisible();
+          clear();
+          card.classList.add('k-' + r.k);
+          say(r.text);
+          for (var j = 0; j < r.via.length; j++) {
+            tracks[r.via[j]].classList.add('is-on');
+            await move(PATHS[r.via[j]]);
+            nodes[r.via[j]].classList.add('is-on');
+          }
+          await sleep(2600);
+        }
+        await waitVisible();
+        clear();
+        Object.keys(tracks).forEach(function (k) { tracks[k].classList.add('is-on'); });
+        Object.keys(nodes).forEach(function (k) { nodes[k].classList.add('is-on'); });
+        card.setAttribute('class', 'tvo-card');
+        card.style.opacity = 0;
+        fig.classList.add('is-share');
+        say('In the last 7 days: about 46% of runs ended met, 26% unmet, and a quarter with a decision for the owner.');
+        await sleep(5200);
+        card.style.opacity = 1;
+      }
+    }
+
+    clear();
+    status.textContent = ROUTES[0].text;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && wake) { wake(); wake = null; }
+      }, { threshold: .35 }).observe(fig);
+    } else { visible = true; }
+    run();
+  }
+
+  document.querySelectorAll('[data-tvo]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
