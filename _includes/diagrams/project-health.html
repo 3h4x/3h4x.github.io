@@ -1,0 +1,190 @@
+<figure class="dg tph" data-tph>
+  <div class="tph-scroll"><svg class="tph-svg" viewBox="0 0 760 320" role="img" aria-labelledby="tph-title tph-desc">
+    <title id="tph-title">How a project's health verdict is decided</title>
+    <desc id="tph-desc">Four signals feed one verdict: the newest deploy, CI on the deployed commit, open error groups and Blocked cards. The rules are checked top to bottom and the first match wins: a failed deploy means down, any source that cannot be read means unknown, a red CI job, open errors or a Blocked card mean attention, and everything else is healthy.</desc>
+    <g class="tph-lines"></g>
+    <g class="tph-inputs"></g>
+    <circle class="tph-hub" cx="380" cy="160" r="9"/>
+    <path class="tph-line tph-line--out" d="M389,160 H440"/>
+    <g class="tph-rules"></g>
+    <g class="tph-pulses"></g>
+  </svg></div>
+  <figcaption class="tph-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.tph{margin:1.75em 0 2em}
+.tph-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tph-svg{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.tph-line{fill:none;stroke:var(--dg-line);stroke-width:4;stroke-linecap:round;transition:stroke .35s}
+.tph-line.is-on{stroke:var(--dg-blue)}
+.tph-hub{fill:var(--dg-surface);stroke:var(--dg-stroke-strong);stroke-width:3}
+.tph-box rect{fill:var(--dg-panel);stroke:var(--dg-stroke);stroke-width:1.5;transition:fill .35s,stroke .35s}
+.tph-box text{font-size:15px;font-weight:600;fill:var(--dg-ink)}
+.tph-box text.tph-val{font-size:13px;font-weight:400;fill:var(--dg-muted);transition:fill .35s}
+.tph-box circle{fill:var(--dg-stroke-strong);transition:fill .35s}
+.tph-box.k-ok circle{fill:var(--dg-green)}
+.tph-box.k-warn circle{fill:var(--dg-amber-dot)}
+.tph-box.k-bad circle{fill:var(--dg-red)}
+.tph-box.k-unk circle{fill:var(--dg-faint)}
+.tph-box.k-unk rect{stroke-dasharray:5 4}
+.tph-box.k-warn rect{fill:var(--dg-amber-soft);stroke:var(--dg-amber-line)}
+.tph-box.k-bad rect{fill:var(--dg-red-soft);stroke:var(--dg-red)}
+.tph-box.k-warn text.tph-val{fill:var(--dg-amber)}
+.tph-box.k-bad text.tph-val{fill:var(--dg-red-text)}
+.tph-rule rect{fill:var(--dg-surface);stroke:var(--dg-line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.tph-rule text{font-size:15px;font-weight:600;fill:var(--dg-muted);transition:fill .3s}
+.tph-rule text.tph-sub{font-size:12.5px;font-weight:400;fill:var(--dg-faint)}
+.tph-rule.is-check rect{stroke:var(--dg-blue);fill:var(--dg-blue-panel)}
+.tph-rule.is-skip rect{fill:var(--dg-surface);stroke:var(--dg-line)}
+.tph-rule.is-skip text{fill:var(--dg-faint)}
+.tph-rule.is-hit text{fill:var(--dg-on-color)}
+.tph-rule.is-hit.k-down rect{fill:var(--dg-red);stroke:var(--dg-red)}
+.tph-rule.is-hit.k-unknown rect{fill:var(--dg-stroke-strong);stroke:var(--dg-stroke-strong)}
+.tph-rule.is-hit.k-attention rect{fill:var(--dg-amber-dot);stroke:var(--dg-amber-dot)}
+.tph-rule.is-hit.k-healthy rect{fill:var(--dg-green);stroke:var(--dg-green)}
+.tph-pulse{fill:var(--dg-blue)}
+.tph-status{margin:.7em auto 0;max-width:34em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var INPUTS = [
+    { id: 'deploy', label: 'Newest deploy', y: 30 },
+    { id: 'ci', label: 'CI on the deployed commit', y: 105 },
+    { id: 'errors', label: 'Open error groups', y: 180 },
+    { id: 'blocked', label: 'Blocked cards', y: 255 }
+  ];
+  var RULES = [
+    { id: 'down', label: 'down', sub: 'the newest deploy failed', y: 22 },
+    { id: 'unknown', label: 'unknown', sub: 'a source cannot be read', y: 92 },
+    { id: 'attention', label: 'attention', sub: 'red CI, open errors or a Blocked card', y: 162 },
+    { id: 'healthy', label: 'healthy', sub: 'everything else', y: 232 }
+  ];
+  var SCENES = [
+    { hit: 'healthy', v: { deploy: ['ok', 'succeeded'], ci: ['ok', 'all jobs green'], errors: ['ok', 'none open'], blocked: ['ok', 'none'] },
+      text: 'Every source answers and nothing is wrong: the project is healthy.' },
+    { hit: 'attention', v: { deploy: ['ok', 'succeeded'], ci: ['warn', 'one job failed'], errors: ['ok', 'none open'], blocked: ['ok', 'none'] },
+      text: 'The deploy went out, but a CI job failed on the commit that is running. That is attention, not healthy.' },
+    { hit: 'unknown', v: { deploy: ['ok', 'succeeded'], ci: ['ok', 'all jobs green'], errors: ['unk', 'could not be read'], blocked: ['ok', 'none'] },
+      text: 'The error source did not answer. A source that cannot be read makes the verdict unknown, never healthy.' },
+    { hit: 'down', v: { deploy: ['bad', 'failed'], ci: ['warn', 'one job failed'], errors: ['unk', 'could not be read'], blocked: ['warn', 'one card'] },
+      text: 'The rules are read top to bottom and the first match wins: a failed deploy is down, whatever else is true.' }
+  ];
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function init(fig) {
+    var status = fig.querySelector('.tph-status');
+    var boxes = {}, vals = {}, lines = {}, rules = {};
+    var out = fig.querySelector('.tph-line--out');
+    INPUTS.forEach(function (inp) {
+      var cy = inp.y + 26;
+      lines[inp.id] = el('path', { 'class': 'tph-line', d: 'M270,' + cy + ' C330,' + cy + ' 330,160 371,160' }, fig.querySelector('.tph-lines'));
+      var g = el('g', { 'class': 'tph-box' }, fig.querySelector('.tph-inputs'));
+      el('rect', { x: 14, y: inp.y, width: 256, height: 52, rx: 8 }, g);
+      el('circle', { cx: 32, cy: cy, r: 6 }, g);
+      var t = el('text', { x: 48, y: cy - 4 }, g); t.textContent = inp.label;
+      vals[inp.id] = el('text', { 'class': 'tph-val', x: 48, y: cy + 14 }, g);
+      boxes[inp.id] = g;
+    });
+    RULES.forEach(function (r) {
+      var g = el('g', { 'class': 'tph-rule k-' + r.id }, fig.querySelector('.tph-rules'));
+      el('rect', { x: 440, y: r.y, width: 300, height: 56, rx: 8 }, g);
+      var t = el('text', { x: 458, y: r.y + 24 }, g); t.textContent = r.label;
+      var s = el('text', { 'class': 'tph-sub', x: 458, y: r.y + 43 }, g); s.textContent = r.sub;
+      rules[r.id] = g;
+    });
+
+    function set(scene) {
+      INPUTS.forEach(function (inp) {
+        var v = scene.v[inp.id];
+        boxes[inp.id].setAttribute('class', 'tph-box k-' + v[0]);
+        vals[inp.id].textContent = v[1];
+      });
+    }
+    function reset() {
+      Object.keys(lines).forEach(function (k) { lines[k].classList.remove('is-on'); });
+      out.classList.remove('is-on');
+      RULES.forEach(function (r) { rules[r.id].setAttribute('class', 'tph-rule k-' + r.id); });
+    }
+    function say(t) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
+    }
+    var visible = false, wake = null;
+    function waitVisible() { return visible ? Promise.resolve() : new Promise(function (r) { wake = r; }); }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function pulse(path) {
+      var dot = el('circle', { 'class': 'tph-pulse', r: 5 }, fig.querySelector('.tph-pulses'));
+      var len = path.getTotalLength(), dur = 700;
+      return new Promise(function (done) {
+        var t0 = null;
+        function frame(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur), p = path.getPointAtLength(len * k);
+          dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+          if (k < 1) requestAnimationFrame(frame); else { dot.remove(); done(); }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      set(SCENES[0]);
+      Object.keys(lines).forEach(function (k) { lines[k].classList.add('is-on'); });
+      out.classList.add('is-on');
+      rules.healthy.classList.add('is-hit');
+      status.textContent = 'Four signals feed one verdict, and the rules are read top to bottom: a failed deploy is down, an unreadable source is unknown, red CI, open errors or a Blocked card is attention, and only everything else is healthy.';
+      return;
+    }
+
+    async function run() {
+      for (;;) {
+        for (var i = 0; i < SCENES.length; i++) {
+          var sc = SCENES[i];
+          await waitVisible();
+          reset();
+          set(sc);
+          say(sc.text);
+          await Promise.all(INPUTS.map(function (inp, n) {
+            return sleep(n * 160).then(function () { lines[inp.id].classList.add('is-on'); return pulse(lines[inp.id]); });
+          }));
+          out.classList.add('is-on');
+          await pulse(out);
+          for (var j = 0; j < RULES.length; j++) {
+            var r = rules[RULES[j].id];
+            r.classList.add('is-check');
+            await sleep(450);
+            r.classList.remove('is-check');
+            if (RULES[j].id === sc.hit) { r.classList.add('is-hit'); break; }
+            r.classList.add('is-skip');
+          }
+          await sleep(3200);
+        }
+      }
+    }
+
+    set(SCENES[0]);
+    status.textContent = SCENES[0].text;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && wake) { wake(); wake = null; }
+      }, { threshold: .35 }).observe(fig);
+    } else { visible = true; }
+    run();
+  }
+
+  document.querySelectorAll('[data-tph]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
