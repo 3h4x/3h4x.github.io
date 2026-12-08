@@ -1,0 +1,156 @@
+<figure class="dg tgl" data-tgl>
+  <div class="tgl-scroll"><svg class="tgl-svg" viewBox="0 0 760 250" role="img" aria-labelledby="tgl-title tgl-desc">
+    <title id="tgl-title">From a project goal to a measured result</title>
+    <desc id="tgl-desc">A goal on the project's roadmap becomes a plan that names the metric which will show progress and its baseline. The pull request adds the change and, if missing, the metric and the alert. After the deploy, Verify reads the metric, logs and cluster state for the merged commit, and the project page shows the health of what now runs. Feeding roadmap goals into planning automatically is the next step and is drawn dashed.</desc>
+    <g class="tgl-tracks"></g>
+    <g class="tgl-nodes"></g>
+    <g class="tgl-tag"><rect x="94" y="96" width="62" height="22" rx="11"/><text x="125" y="111" text-anchor="middle">next</text></g>
+    <g class="tgl-card"><rect x="-17" y="-12" width="34" height="24" rx="6"/></g>
+  </svg></div>
+  <figcaption class="tgl-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.tgl{margin:1.75em 0 2em}
+.tgl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tgl-svg{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.tgl-track{fill:none;stroke:var(--dg-line);stroke-width:6;stroke-linecap:round;transition:stroke .35s}
+.tgl-track.is-on{stroke:var(--dg-blue)}
+.tgl-track.is-next{stroke-dasharray:2 10}
+.tgl-track.is-next.is-on{stroke:var(--dg-amber-dot)}
+.tgl-track.is-back.is-on{stroke:var(--dg-green)}
+.tgl-node circle{fill:var(--dg-surface);stroke:var(--dg-stroke-strong);stroke-width:3;transition:fill .35s,stroke .35s}
+.tgl-node text{font-size:16px;font-weight:600;fill:var(--dg-muted);transition:fill .35s}
+.tgl-node text.tgl-sub{font-size:13px;font-weight:400;fill:var(--dg-faint)}
+.tgl-node.is-on circle{fill:var(--dg-blue);stroke:var(--dg-blue)}
+.tgl-node.is-on text{fill:var(--dg-ink)}
+.tgl-node.is-on text.tgl-sub{fill:var(--dg-muted)}
+.tgl-tag rect{fill:var(--dg-amber-soft);stroke:var(--dg-amber-line);stroke-width:1.5}
+.tgl-tag text{font-size:13px;font-weight:600;fill:var(--dg-amber)}
+.tgl-card rect{fill:var(--dg-blue);transition:fill .3s,opacity .3s}
+.tgl-card.k-next rect{fill:var(--dg-amber-dot)}
+.tgl-card.k-back rect{fill:var(--dg-green)}
+.tgl-status{margin:.7em auto 0;max-width:34em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var Y = 130;
+  var NODES = [
+    { id: 'goal', x: 55, label: 'Goal', sub: 'owner orders' },
+    { id: 'plan', x: 185, label: 'Plan', sub: 'metric, baseline' },
+    { id: 'work', x: 315, label: 'Work', sub: 'code + telemetry' },
+    { id: 'deploy', x: 445, label: 'Deploy', sub: 'merge runs' },
+    { id: 'verify', x: 575, label: 'Verify', sub: 'reads production' },
+    { id: 'page', x: 705, label: 'Project', sub: 'health, goals' }
+  ];
+  var STEPS = [
+    { to: 'plan', k: 'next', text: 'Each project keeps an ordered list of goals set by the owner. Feeding them into planning automatically is the next step, so this leg is dashed.' },
+    { to: 'work', k: '', text: 'A measurable goal is planned against a metric, with today\'s value as the baseline. If the metric does not exist yet, adding it is the first card.' },
+    { to: 'deploy', k: '', text: 'The pull request carries the change and, where they are missing, the metric and the alert that will keep it healthy.' },
+    { to: 'verify', k: '', text: 'After the deploy, Verify reads the metric, the logs and the cluster for the merged commit, and checks that the alert is loaded.' },
+    { to: 'page', k: '', text: 'The project page shows the health of what now runs, next to the goals it serves.' },
+    { to: 'goal', k: 'back', text: 'What runs and what is measured is the starting point for the next goal.' }
+  ];
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function init(fig) {
+    var card = fig.querySelector('.tgl-card');
+    var status = fig.querySelector('.tgl-status');
+    var byId = {}, nodes = {}, tracks = {};
+    NODES.forEach(function (n) { byId[n.id] = n; });
+    for (var i = 1; i < NODES.length; i++) {
+      var a = NODES[i - 1], b = NODES[i];
+      tracks[b.id] = el('path', { 'class': 'tgl-track' + (b.id === 'plan' ? ' is-next' : ''), d: 'M' + a.x + ',' + Y + ' H' + b.x }, fig.querySelector('.tgl-tracks'));
+    }
+    var last = NODES[NODES.length - 1], first = NODES[0];
+    tracks.goal = el('path', { 'class': 'tgl-track is-back', d: 'M' + last.x + ',' + Y + ' C' + last.x + ',20 ' + first.x + ',20 ' + first.x + ',' + Y }, fig.querySelector('.tgl-tracks'));
+    NODES.forEach(function (n) {
+      var g = el('g', { 'class': 'tgl-node' }, fig.querySelector('.tgl-nodes'));
+      el('circle', { cx: n.x, cy: Y, r: 11 }, g);
+      var t = el('text', { x: n.x, y: Y + 38, 'text-anchor': 'middle' }, g); t.textContent = n.label;
+      var s = el('text', { 'class': 'tgl-sub', x: n.x, y: Y + 58, 'text-anchor': 'middle' }, g); s.textContent = n.sub;
+      nodes[n.id] = g;
+    });
+    var probe = el('path', { fill: 'none' }, fig.querySelector('svg'));
+
+    function place(x, y) { card.setAttribute('transform', 'translate(' + x + ',' + y + ')'); }
+    function say(t) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
+    }
+    var visible = false, wake = null;
+    function waitVisible() { return visible ? Promise.resolve() : new Promise(function (r) { wake = r; }); }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function move(d) {
+      probe.setAttribute('d', d);
+      var len = probe.getTotalLength(), dur = Math.max(800, len * 3.2);
+      return new Promise(function (done) {
+        var t0 = null;
+        function frame(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          var p = probe.getPointAtLength(len * e); place(p.x, p.y);
+          if (k < 1) requestAnimationFrame(frame); else done();
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+    function clear() {
+      Object.keys(tracks).forEach(function (k) { tracks[k].classList.remove('is-on'); });
+      Object.keys(nodes).forEach(function (k) { nodes[k].classList.remove('is-on'); });
+      card.setAttribute('class', 'tgl-card');
+      place(first.x, Y);
+      nodes.goal.classList.add('is-on');
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      Object.keys(tracks).forEach(function (k) { tracks[k].classList.add('is-on'); });
+      Object.keys(nodes).forEach(function (k) { nodes[k].classList.add('is-on'); });
+      card.style.display = 'none';
+      status.textContent = 'A goal becomes a plan with a metric and a baseline, the pull request adds the change and its telemetry, Verify reads production after the deploy, and the project page shows the result. Planning from the goals automatically is the next step.';
+      return;
+    }
+
+    async function run() {
+      for (;;) {
+        await waitVisible();
+        clear();
+        await sleep(900);
+        for (var i = 0; i < STEPS.length; i++) {
+          var s = STEPS[i];
+          await waitVisible();
+          card.setAttribute('class', 'tgl-card' + (s.k ? ' k-' + s.k : ''));
+          say(s.text);
+          tracks[s.to].classList.add('is-on');
+          await move(tracks[s.to].getAttribute('d'));
+          nodes[s.to].classList.add('is-on');
+          await sleep(2700);
+        }
+      }
+    }
+
+    clear();
+    status.textContent = STEPS[0].text;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && wake) { wake(); wake = null; }
+      }, { threshold: .35 }).observe(fig);
+    } else { visible = true; }
+    run();
+  }
+
+  document.querySelectorAll('[data-tgl]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
