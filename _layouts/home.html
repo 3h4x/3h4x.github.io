@@ -25,7 +25,7 @@ layout: default
       {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
       {%- for post in posts -%}
       <li>
-        {%- assign words = post.content | number_of_words -%}
+        {%- assign words = post.content | strip_html | number_of_words -%}
         {%- assign mins = words | divided_by: 200 -%}
         {%- if mins < 1 %}{% assign mins = 1 %}{% endif -%}
         <span class="post-meta">{{ post.date | date: date_format }} &middot; {{ mins }} min read</span>

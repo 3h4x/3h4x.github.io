@@ -1,0 +1,119 @@
+<figure class="dg pqb" data-pqb aria-labelledby="pqb-cap">
+  <div class="pqb-tabs" role="tablist" aria-label="Signature scheme">
+    <button type="button" class="pqb-tab is-on" role="tab" aria-selected="true" data-view="ec">ECDSA</button>
+    <button type="button" class="pqb-tab" role="tab" aria-selected="false" data-view="pq">ML-DSA-65</button>
+  </div>
+  <div class="pqb-scroll"><div class="pqb-inner">
+    <div class="pqb-count"><b>0</b> payments in one 1 MB block</div>
+    <canvas class="pqb-block" role="img" aria-label="A 1 MB block filled with simple one-input, two-output payments: about 4,500 when signed with ECDSA, about 185 when signed with ML-DSA-65."></canvas>
+    <div class="pqb-note">one cell = one payment: 222 B with ECDSA, 5,378 B with ML-DSA-65 (same transaction, key and signature swapped; no witness discount)</div>
+  </div></div>
+  <figcaption class="pqb-status" id="pqb-cap"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.pqb{margin:1.75em 0 2em;padding:1.1em 1.2em 1em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.pqb-tabs{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;margin-bottom:.9em}
+.pqb-tab{font:inherit;font-size:14px;font-weight:600;padding:.3em .9em;border-radius:1em;border:1px solid var(--dg-stroke);background:var(--dg-surface);color:var(--dg-muted);cursor:pointer}
+.pqb-tab.is-on{background:var(--dg-blue);border-color:var(--dg-blue);color:var(--dg-on-color)}
+.pqb-tab.is-on[data-view="ec"]{background:var(--dg-red);border-color:var(--dg-red)}
+.pqb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pqb-inner{min-width:560px}
+.pqb-count{text-align:center;font-size:15px;color:var(--dg-muted);margin-bottom:.5em;font-variant-numeric:tabular-nums}
+.pqb-count b{font-size:22px;color:var(--dg-ink);margin-right:.2em}
+.pqb-block{display:block;width:100%;height:auto;border-radius:6px;background:var(--dg-surface);border:1px solid var(--dg-stroke)}
+.pqb-note{margin-top:.5em;font-size:13px;color:var(--dg-faint);text-align:center}
+.pqb-status{margin:.8em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var BLOCK = 1000000, BODY = 117;               // bytes: block limit; a 1-in 2-out payment without key and signature
+  var SIZE = { ec: BODY + 33 + 72, pq: BODY + 1952 + 3309 };   // 222 and 5,378
+  var W = 680, H = 400;                          // canvas area stands for the block's 1,000,000 bytes
+  var TEXT = {
+    ec: 'Signed with ECDSA, a simple payment is about 222 bytes, so a 1 MB block holds about 4,500 of them.',
+    pq: 'With ML-DSA-65 the same payment is about 5.4 KB: the block holds about 185, roughly one twenty-fourth.'
+  };
+  function fmt(n) { return n.toLocaleString('en-US'); }
+
+  function init(fig) {
+    var canvas = fig.querySelector('canvas');
+    var count = fig.querySelector('.pqb-count b');
+    var status = fig.querySelector('.pqb-status');
+    var tabs = [].slice.call(fig.querySelectorAll('.pqb-tab'));
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.maxWidth = W + 'px'; canvas.style.margin = '0 auto';
+    var ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var token = 0, cur = 'ec';
+
+    function say(text) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = text; status.style.opacity = 1; }, 200);
+    }
+    function color(name) { return getComputedStyle(fig).getPropertyValue(name).trim(); }
+    function show(view, animate, quiet) {
+      var my = ++token;
+      cur = view;
+      tabs.forEach(function (t) { var on = t.dataset.view === view; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on); });
+      var n = Math.floor(BLOCK / SIZE[view]);
+      // A grid that fills the block exactly: each cell's area is the block's area divided by the payment count.
+      var cols = Math.round(Math.sqrt(n * W / H)), rows = Math.ceil(n / cols);
+      var cw = W / cols, ch = H / rows, side = Math.min(cw, ch);
+      var fill = color(view === 'ec' ? '--dg-red' : '--dg-blue');
+      var gap = side > 12 ? 2 : 1;
+      if (!quiet) say(TEXT[view]);
+      function paint(upto) {
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < upto; i++) {
+          var r = Math.floor(i / cols), c = i % cols;
+          ctx.fillStyle = fill;
+          ctx.globalAlpha = .55 + .45 * (((i * 2654435761) >>> 0) % 97) / 96;
+          ctx.fillRect(c * cw, r * ch, cw - gap, ch - gap);
+        }
+        ctx.globalAlpha = 1;
+        count.textContent = fmt(upto);
+      }
+      if (!animate) { paint(n); count.textContent = '~' + fmt(n); return; }
+      var t0 = null, dur = 1600;
+      function frame(t) {
+        if (my !== token) return;
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        paint(Math.round(n * e));
+        if (k < 1) requestAnimationFrame(frame); else count.textContent = '~' + fmt(n);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    var auto = !reduce, visible = false, timer = null;
+    function tick() {
+      timer = null;
+      if (!auto || !visible) return;
+      show(cur === 'ec' ? 'pq' : 'ec', true);
+      timer = setTimeout(tick, 5200);
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { auto = false; if (timer) clearTimeout(timer); show(t.dataset.view, !reduce); });
+    });
+    new MutationObserver(function () { show(cur, false, true); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    show('ec', false, true);
+    status.textContent = TEXT.ec;
+    if (reduce) { status.textContent = 'A 1 MB block holds about 4,500 simple ECDSA payments, and about 185 signed with ML-DSA-65.'; return; }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && auto && !timer) { show(cur, true); timer = setTimeout(tick, 4200); }
+      }, { threshold: .35 }).observe(fig);
+    }
+  }
+
+  document.querySelectorAll('[data-pqb]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-{%- assign words = content | number_of_words -%}
+{%- assign words = content | strip_html | number_of_words -%}
 {%- assign mins = words | divided_by: 200 -%}
 {%- if mins < 1 %}{% assign mins = 1 %}{% endif -%}
 <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
