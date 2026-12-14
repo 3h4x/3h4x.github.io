@@ -1,0 +1,116 @@
+<figure class="dg pqc" data-pqc>
+  <div class="pqc-scroll"><div class="pqc-grid" role="table" aria-label="Post-quantum signature plans by chain, December 2026"><!-- Algorand: Falcon accounts live, Falcon state proofs live since 2022. Ethereum: hash-based and lattice account verifiers proposed, target first half of 2027; hash-based validator signatures in devnets. Sui: ML-DSA-65 accounts, mainnet target Q1 2027; SLH-DSA vaults. Solana: Falcon chosen for wallets, no date. Aptos: SLH-DSA accounts proposed. QRL: XMSS live since 2018, ML-DSA-87 on testnet. Bitcoin: an output type with no exposed key is a draft; no signature scheme chosen. -->
+    <div class="pqc-row pqc-head" role="row"><span role="columnheader">chain</span><span role="columnheader">user accounts</span><span role="columnheader">validators / consensus</span></div>
+  </div></div>
+  <div class="pqc-legend"><span><i class="pqc-dot is-live"></i>on mainnet</span><span><i class="pqc-dot is-test"></i>testnet or devnet</span><span><i class="pqc-dot is-plan"></i>chosen, dated target</span><span><i class="pqc-dot is-draft"></i>draft or research</span><span><i class="pqc-dot is-none"></i>nothing announced</span></div>
+  <figcaption class="pqc-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.pqc{margin:1.75em 0 2em;padding:1em 1.1em .9em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.pqc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pqc-grid{min-width:560px}
+.pqc-row{display:grid;grid-template-columns:7.5em 1fr 1fr;gap:.6em;align-items:stretch;margin:.35em 0;opacity:.18;transform:translateX(-6px);transition:opacity .45s,transform .45s}
+.pqc-row.is-on,.pqc-head{opacity:1;transform:none}
+.pqc-head span{font-size:12px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--dg-faint);padding:0 .5em}
+.pqc-name{font-size:15px;font-weight:650;color:var(--dg-ink);align-self:center;padding-left:.2em}
+.pqc-cell{display:flex;align-items:flex-start;gap:.5em;padding:.45em .6em;border-radius:8px;background:var(--dg-surface);border:1px solid var(--dg-line);font-size:14px;line-height:1.35;color:var(--dg-text)}
+.pqc-row.is-here .pqc-cell{border-color:var(--dg-blue)}
+.pqc-dot{flex:none;display:inline-block;width:.7em;height:.7em;margin-top:.3em;border-radius:50%;background:var(--dg-stroke)}
+.pqc-dot.is-live{background:var(--dg-green)}
+.pqc-dot.is-test{background:var(--dg-blue)}
+.pqc-dot.is-plan{background:var(--dg-amber-dot)}
+.pqc-dot.is-none{background:var(--dg-stroke)}
+.pqc-dot.is-na{visibility:hidden}
+.pqc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pqc-dot.is-draft{background:var(--dg-surface);box-shadow:inset 0 0 0 2px var(--dg-stroke-strong)}
+.pqc-legend{display:flex;flex-wrap:wrap;gap:1.1em;justify-content:center;margin-top:.8em;font-size:13px;color:var(--dg-muted)}
+.pqc-legend .pqc-dot{margin:0 .35em 0 0;vertical-align:-.05em}
+.pqc-status{margin:.7em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  // [chain, [accounts state, text], [consensus state, text], caption]
+  var ROWS = [
+    ['Algorand', ['live', 'Falcon-1024 accounts, opt-in (2026)'], ['live', 'Falcon-signed state proofs since 2022'],
+      'Algorand is the largest chain with post-quantum signatures on mainnet, for both: Falcon accounts and Falcon state proofs.'],
+    ['Ethereum', ['plan', 'accounts that choose their own verifier; hash-based first, ML-DSA and Falcon precompiles drafted; target H1 2027'], ['test', 'hash-based signatures with proof aggregation, in devnets'],
+      'Ethereum makes the signature a property of the account, and replaces validator BLS with hash-based signatures aggregated by proofs.'],
+    ['Sui', ['plan', 'ML-DSA-65 native accounts; mainnet target Q1 2027'], ['none', 'not part of the announced plan'],
+      'Sui picked ML-DSA-65 for native accounts, the scheme this post looks at, with SLH-DSA vaults for large holdings.'],
+    ['Solana', ['draft', 'Falcon chosen by both validator clients; wallets first, then migration'], ['draft', 'hash-based votes, research'],
+      'Solana leans on Falcon: the smallest post-quantum signature, where bytes are the price.'],
+    ['Aptos', ['test', 'SLH-DSA accounts, opt-in; mainnet gated by governance'], ['none', 'not announced'],
+      'Aptos takes the conservative route: hash-based signatures, about 8 KB each, as an opt-in account type.'],
+    ['QRL', ['live', 'XMSS since 2018; ML-DSA-87 in the next version, on testnet'], ['test', 'ML-DSA-87 in the next version'],
+      'QRL was post-quantum from its first block, with hash-based XMSS, and is moving to ML-DSA-87.'],
+    ['Bitcoin', ['draft', 'an output type that never exposes a key; no signature scheme chosen yet'], ['na', 'proof of work, no signatures: not affected'],
+      'Bitcoin has drafts only: an output type without a key path, and a separate proposal to sunset old signatures. No scheme is chosen.']
+  ];
+  var NAMES = { live: 'on mainnet', test: 'testnet or devnet', plan: 'chosen, dated target', draft: 'draft or research', none: 'nothing announced', na: 'not applicable' };
+
+  function init(fig) {
+    var grid = fig.querySelector('.pqc-grid');
+    var status = fig.querySelector('.pqc-status');
+    var rows = ROWS.map(function (r) {
+      var row = document.createElement('div'); row.className = 'pqc-row'; row.setAttribute('role', 'row');
+      var n = document.createElement('span'); n.className = 'pqc-name'; n.setAttribute('role', 'rowheader'); n.textContent = r[0];
+      row.appendChild(n);
+      [r[1], r[2]].forEach(function (c) {
+        var cell = document.createElement('span'); cell.className = 'pqc-cell'; cell.setAttribute('role', 'cell');
+        var d = document.createElement('i'); d.className = 'pqc-dot is-' + c[0]; d.title = NAMES[c[0]];
+        var sr = document.createElement('span'); sr.className = 'pqc-sr'; sr.textContent = NAMES[c[0]] + ': ';
+        cell.appendChild(d); cell.appendChild(sr); cell.appendChild(document.createTextNode(c[1]));
+        row.appendChild(cell);
+      });
+      grid.appendChild(row);
+      return row;
+    });
+    function say(text) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = text; status.style.opacity = 1; }, 220);
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      rows.forEach(function (r) { r.classList.add('is-on'); });
+      status.textContent = 'In December 2026 Algorand and QRL run post-quantum signatures on mainnet; Sui has a dated target, Ethereum is testing hash-based validator signatures and drafting account verifiers, Solana has picked Falcon, and Bitcoin has drafts.';
+      return;
+    }
+
+    var visible = false, wake = null;
+    function waitVisible() { return visible ? Promise.resolve() : new Promise(function (r) { wake = r; }); }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    async function run() {
+      for (;;) {
+        rows.forEach(function (r) { r.classList.remove('is-on', 'is-here'); });
+        say('Where each chain stands on post-quantum signatures, December 2026.');
+        await sleep(1600);
+        for (var i = 0; i < rows.length; i++) {
+          await waitVisible();
+          rows.forEach(function (r) { r.classList.remove('is-here'); });
+          rows[i].classList.add('is-on', 'is-here');
+          say(ROWS[i][3]);
+          await sleep(3400);
+        }
+        rows.forEach(function (r) { r.classList.remove('is-here'); });
+        say('Three choices, no single winner: ML-DSA for accounts, Falcon where bytes are priced, hash-based where aggregation or caution matters.');
+        await sleep(5000);
+      }
+    }
+    status.textContent = 'Where each chain stands on post-quantum signatures, December 2026.';
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && wake) { wake(); wake = null; }
+      }, { threshold: .3 }).observe(fig);
+    } else { visible = true; }
+    run();
+  }
+
+  document.querySelectorAll('[data-pqc]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

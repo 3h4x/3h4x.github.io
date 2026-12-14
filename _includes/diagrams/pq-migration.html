@@ -1,0 +1,174 @@
+<figure class="dg pqm" data-pqm>
+  <div class="pqm-scroll"><svg class="pqm-svg" viewBox="0 0 760 300" role="img" aria-labelledby="pqm-title pqm-desc">
+    <title id="pqm-title">Two coins before and after a large quantum computer</title>
+    <desc id="pqm-desc">Two coins start under elliptic-curve keys. The first owner signs a move to a post-quantum address in time. The second coin's public key is already on chain and its owner does nothing. When a quantum computer able to run Shor's algorithm arrives, the migrated coin stays safe and the other is spent by whoever derives its private key first.</desc>
+    <line class="pqm-qday" x1="500" y1="34" x2="500" y2="272"/>
+    <text class="pqm-qlabel" x="500" y="22" text-anchor="middle">a large quantum computer exists</text>
+    <text class="pqm-lane" x="30" y="60">moved in time</text>
+    <text class="pqm-lane" x="30" y="180">left as is</text>
+    <path class="pqm-track" d="M70,100 H680"/>
+    <path class="pqm-track" d="M70,220 H680"/>
+    <path class="pqm-trail pqm-trail--a" d="M70,100 H70"/>
+    <path class="pqm-trail pqm-trail--b" d="M70,220 H70"/>
+    <g class="pqm-stations"></g>
+    <g class="pqm-chip pqm-chip--a"><rect x="-26" y="-13" width="52" height="26" rx="7"/><text text-anchor="middle" y="5">coin</text></g>
+    <g class="pqm-chip pqm-chip--b"><rect x="-26" y="-13" width="52" height="26" rx="7"/><text text-anchor="middle" y="5">coin</text></g>
+  </svg></div>
+  <figcaption class="pqm-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.pqm{margin:1.75em 0 2em}
+.pqm-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pqm-svg{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.pqm-track{fill:none;stroke:var(--dg-line);stroke-width:7;stroke-linecap:round}
+.pqm-trail{fill:none;stroke:var(--dg-blue);stroke-width:7;stroke-linecap:round}
+.pqm-trail--b{stroke:var(--dg-stroke-strong)}
+.pqm-qday{stroke:var(--dg-stroke);stroke-width:2;stroke-dasharray:4 6;transition:stroke .4s}
+.pqm-qlabel{font-size:14px;font-weight:600;fill:var(--dg-faint);transition:fill .4s}
+.pqm.is-q .pqm-qday{stroke:var(--dg-red)}
+.pqm.is-q .pqm-qlabel{fill:var(--dg-red-text)}
+.pqm-lane{font-size:13px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;fill:var(--dg-faint)}
+.pqm-st circle{fill:var(--dg-surface);stroke:var(--dg-stroke-strong);stroke-width:3;transition:fill .35s,stroke .35s}
+.pqm-st text{font-size:14px;fill:var(--dg-muted);transition:fill .35s}
+.pqm-st.is-seen circle{fill:var(--dg-blue);stroke:var(--dg-blue)}
+.pqm-st.is-b.is-seen circle{fill:var(--dg-stroke-strong);stroke:var(--dg-stroke-strong)}
+.pqm-st.is-here text{fill:var(--dg-ink);font-weight:600}
+.pqm-st.is-ok circle{fill:var(--dg-green);stroke:var(--dg-green)}
+.pqm-st.is-bad circle{fill:var(--dg-red);stroke:var(--dg-red)}
+.pqm-chip rect{fill:var(--dg-amber);transition:fill .4s}
+.pqm-chip text{font-size:13px;font-weight:650;fill:var(--dg-on-color)}
+.pqm-chip.is-pq rect{fill:var(--dg-blue)}
+.pqm-chip.is-ok rect{fill:var(--dg-green)}
+.pqm-chip.is-bad rect{fill:var(--dg-red)}
+.pqm-status{margin:.6em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var LANES = { a: 100, b: 220 };
+  var X = [70, 230, 370, 650];
+  var LABELS = {
+    a: ['EC key', 'signs a move', 'PQ address', 'still safe'],
+    b: ['EC key', 'key published', 'no change', 'spent by an attacker']
+  };
+  var STEPS = [
+    { text: 'Both coins sit under an elliptic-curve key, like nearly every coin today.', wait: 2200 },
+    { lane: 'a', to: 1, text: 'The first owner signs a transfer to a post-quantum address, with the old key, while that key is still safe.', wait: 2400 },
+    { lane: 'a', to: 2, pq: true, text: 'From here the coin is guarded by ML-DSA. The old key no longer controls anything.', wait: 2200 },
+    { lane: 'b', to: 1, text: 'The second coin\'s public key is already on chain: an old output type, a reused address, or an account that has signed before.', wait: 2600 },
+    { lane: 'b', to: 2, text: 'Its owner does nothing, and for now nothing is lost.', wait: 2000 },
+    { q: true, text: 'A machine that runs Shor\'s algorithm arrives. Every published elliptic-curve public key can now be turned into its private key.', wait: 2800 },
+    { lane: 'a', to: 3, end: 'ok', text: 'The migrated coin is untouched: there is no elliptic-curve key left to break.', wait: 2200 },
+    { lane: 'b', to: 3, end: 'bad', text: 'The other is spent by whoever derives the key first. To the chain, a valid signature is a valid signature.', wait: 3400 }
+  ];
+
+  function init(fig) {
+    var layer = fig.querySelector('.pqm-stations');
+    var chips = { a: fig.querySelector('.pqm-chip--a'), b: fig.querySelector('.pqm-chip--b') };
+    var trails = { a: fig.querySelector('.pqm-trail--a'), b: fig.querySelector('.pqm-trail--b') };
+    var status = fig.querySelector('.pqm-status');
+    var st = { a: [], b: [] }, pos = { a: 0, b: 0 };
+    ['a', 'b'].forEach(function (lane) {
+      X.forEach(function (x, i) {
+        var g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'pqm-st is-' + lane);
+        var c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', x); c.setAttribute('cy', LANES[lane]); c.setAttribute('r', i === 3 ? 12 : 9);
+        var t = document.createElementNS(NS, 'text');
+        t.setAttribute('x', x); t.setAttribute('y', LANES[lane] + 38); t.setAttribute('text-anchor', 'middle');
+        t.textContent = LABELS[lane][i];
+        g.appendChild(c); g.appendChild(t); layer.appendChild(g);
+        st[lane].push(g);
+      });
+    });
+
+    function place(lane, x) { chips[lane].setAttribute('transform', 'translate(' + x + ',' + LANES[lane] + ')'); }
+    function here(lane, i) {
+      ['a', 'b'].forEach(function (l) { st[l].forEach(function (g) { g.classList.remove('is-here'); }); });
+      st[lane][i].classList.add('is-here', 'is-seen');
+    }
+    function say(text) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = text; status.style.opacity = 1; }, 220);
+    }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    var visible = false, wake = null;
+    function waitVisible() { return visible ? Promise.resolve() : new Promise(function (r) { wake = r; }); }
+    function move(lane, to) {
+      var x0 = X[pos[lane]], x1 = X[to], dur = Math.max(700, (x1 - x0) * 5);
+      return new Promise(function (done) {
+        var t0 = null;
+        function frame(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur);
+          var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          var x = x0 + (x1 - x0) * e;
+          place(lane, x);
+          trails[lane].setAttribute('d', 'M70,' + LANES[lane] + ' H' + x);
+          if (k < 1) requestAnimationFrame(frame); else { pos[lane] = to; done(); }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+    function reset() {
+      ['a', 'b'].forEach(function (l) {
+        st[l].forEach(function (g) { g.classList.remove('is-seen', 'is-here', 'is-ok', 'is-bad'); });
+        chips[l].setAttribute('class', 'pqm-chip pqm-chip--' + l);
+        pos[l] = 0; place(l, X[0]);
+        trails[l].setAttribute('d', 'M70,' + LANES[l] + ' H70');
+        st[l][0].classList.add('is-seen');
+      });
+      fig.classList.remove('is-q');
+    }
+
+    reset();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      ['a', 'b'].forEach(function (l) {
+        st[l].forEach(function (g) { g.classList.add('is-seen'); });
+        place(l, X[3]); trails[l].setAttribute('d', 'M70,' + LANES[l] + ' H' + X[3]);
+      });
+      st.a[3].classList.add('is-ok'); st.b[3].classList.add('is-bad');
+      chips.a.classList.add('is-ok'); chips.b.classList.add('is-bad');
+      fig.classList.add('is-q');
+      status.textContent = 'A coin moved to a post-quantum key before a large quantum computer exists stays safe; a coin whose elliptic-curve public key is on chain can be spent by whoever derives the private key first.';
+      return;
+    }
+
+    async function run() {
+      for (;;) {
+        reset();
+        for (var i = 0; i < STEPS.length; i++) {
+          var s = STEPS[i];
+          await waitVisible();
+          if (s.q) fig.classList.add('is-q');
+          if (s.lane) {
+            await move(s.lane, s.to);
+            here(s.lane, s.to);
+            if (s.pq) chips[s.lane].classList.add('is-pq');
+            if (s.end) { chips[s.lane].classList.add('is-' + s.end); st[s.lane][s.to].classList.add('is-' + s.end); }
+          }
+          say(s.text);
+          await sleep(s.wait);
+        }
+        await sleep(800);
+      }
+    }
+
+    status.textContent = STEPS[0].text;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && wake) { wake(); wake = null; }
+      }, { threshold: .35 }).observe(fig);
+    } else { visible = true; }
+    run();
+  }
+
+  document.querySelectorAll('[data-pqm]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

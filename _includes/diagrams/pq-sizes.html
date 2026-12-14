@@ -1,0 +1,122 @@
+<figure class="dg pqs" data-pqs>
+  <div class="pqs-tabs" role="tablist" aria-label="What to count">
+    <button type="button" class="pqs-tab is-on" role="tab" aria-selected="true" data-view="sig">signature</button>
+    <button type="button" class="pqs-tab" role="tab" aria-selected="false" data-view="all">public key + signature</button>
+  </div>
+  <div class="pqs-scroll"><div class="pqs-bars" role="img" aria-label="Bytes per signature and per public key plus signature. Schnorr: 64 and 96. ECDSA secp256k1: about 72 and 105. Ed25519: 64 and 96. Falcon-512: about 666 and 1,563. ML-DSA-44: 2,420 and 3,732. ML-DSA-65: 3,309 and 5,261. ML-DSA-87: 4,627 and 7,219. SLH-DSA-128s: 7,856 and 7,888."></div></div>
+  <figcaption class="pqs-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.pqs{margin:1.75em 0 2em;padding:1.1em 1.2em 1em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.pqs-tabs{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;margin-bottom:1.1em}
+.pqs-tab{font:inherit;font-size:14px;font-weight:600;padding:.3em .9em;border-radius:1em;border:1px solid var(--dg-stroke);background:var(--dg-surface);color:var(--dg-muted);cursor:pointer}
+.pqs-tab.is-on{background:var(--dg-blue);border-color:var(--dg-blue);color:var(--dg-on-color)}
+.pqs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pqs-bars{min-width:560px}
+@media (prefers-reduced-motion:reduce){.pqs-bar,.pqs-val,.pqs-status{transition:none}}
+.pqs-row{display:grid;grid-template-columns:9.5em 1fr;align-items:center;gap:.7em;margin:.45em 0}
+.pqs-label{font-size:14px;color:var(--dg-muted);text-align:right;white-space:nowrap}
+.pqs-label small{display:block;font-size:12px;color:var(--dg-faint);line-height:1.1}
+.pqs-track{position:relative;height:24px}
+.pqs-bar{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--dg-stroke-strong);transition:width .7s cubic-bezier(.4,0,.2,1),background .5s}
+.pqs-row.is-classic .pqs-bar{background:var(--dg-red)}
+.pqs-row.is-pick .pqs-bar{background:var(--dg-blue)}
+.pqs-row.is-pick .pqs-label{color:var(--dg-ink);font-weight:650}
+.pqs-val{position:absolute;top:50%;transform:translateY(-50%);padding-left:.45em;font-size:14px;font-weight:650;color:var(--dg-ink);white-space:nowrap;transition:left .7s cubic-bezier(.4,0,.2,1)}
+.pqs-legend{display:flex;flex-wrap:wrap;gap:1.2em;justify-content:center;margin-top:.8em;font-size:13px;color:var(--dg-muted)}
+.pqs-legend i{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.35em;vertical-align:-.05em}
+.pqs-status{margin:.8em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  // [name, note, signature bytes, public key + signature bytes, kind]
+  var ROWS = [
+    ['Schnorr', 'secp256k1', 64, 96, 'classic'],
+    ['ECDSA', 'secp256k1, Bitcoin', 72, 105, 'classic'],
+    ['Ed25519', '', 64, 96, 'classic'],
+    ['Falcon-512', 'FN-DSA', 666, 1563, 'pq'],
+    ['ML-DSA-44', '', 2420, 3732, 'pq'],
+    ['ML-DSA-65', '', 3309, 5261, 'pick'],
+    ['ML-DSA-87', '', 4627, 7219, 'pq'],
+    ['SLH-DSA-128s', 'hash-based', 7856, 7888, 'pq']
+  ];
+  var VIEWS = {
+    sig: { col: 2, text: 'Signature alone: ML-DSA-65 is about 46 times a Bitcoin ECDSA signature. Today\'s schemes barely show on the scale.' },
+    all: { col: 3, text: 'A spend also puts the public key on chain. With the key counted, ML-DSA-65 is about 5.3 KB per input, against about 100 bytes today.' }
+  };
+  function fmt(n) { return n.toLocaleString('en-US') + ' B'; }
+
+  function init(fig) {
+    var bars = fig.querySelector('.pqs-bars');
+    var status = fig.querySelector('.pqs-status');
+    var tabs = [].slice.call(fig.querySelectorAll('.pqs-tab'));
+    var rows = ROWS.map(function (r) {
+      var row = document.createElement('div');
+      row.className = 'pqs-row' + (r[4] === 'classic' ? ' is-classic' : r[4] === 'pick' ? ' is-pick' : '');
+      var l = document.createElement('div'); l.className = 'pqs-label'; l.textContent = r[0];
+      if (r[1]) { var s = document.createElement('small'); s.textContent = r[1]; l.appendChild(s); }
+      var tr = document.createElement('div'); tr.className = 'pqs-track';
+      var b = document.createElement('div'); b.className = 'pqs-bar';
+      var v = document.createElement('div'); v.className = 'pqs-val';
+      tr.appendChild(b); tr.appendChild(v); row.appendChild(l); row.appendChild(tr); bars.appendChild(row);
+      return { bar: b, val: v, data: r };
+    });
+    var leg = document.createElement('div'); leg.className = 'pqs-legend';
+    leg.innerHTML = '<span><i style="background:var(--dg-red)"></i>broken by a large quantum computer</span><span><i style="background:var(--dg-stroke-strong)"></i>post-quantum</span><span><i style="background:var(--dg-blue)"></i>ML-DSA-65</span>';
+    bars.appendChild(leg);
+
+    function show(view) {
+      var d = VIEWS[view], max = 7888;
+      fig.dataset.view = view;
+      tabs.forEach(function (t) {
+        var on = t.dataset.view === view;
+        t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on);
+      });
+      rows.forEach(function (r) {
+        var n = r.data[d.col];
+        var pct = Math.max(.8, n / max * 78);
+        r.bar.style.width = pct + '%';
+        r.val.style.left = pct + '%';
+        r.val.textContent = (r.data[0] === 'ECDSA' || r.data[0] === 'Falcon-512' ? '~' : '') + fmt(n);
+      });
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = d.text; status.style.opacity = 1; }, 220);
+    }
+
+    var auto = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var timer = null, visible = false, cur = 'sig';
+    function tick() {
+      timer = null;
+      if (!auto || !visible) return;
+      cur = cur === 'sig' ? 'all' : 'sig';
+      show(cur);
+      timer = setTimeout(tick, 4800);
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        auto = false; if (timer) clearTimeout(timer);
+        cur = t.dataset.view; show(cur);
+      });
+    });
+
+    show('sig');
+    if (!auto) {
+      setTimeout(function () { status.textContent = 'Post-quantum signatures cost from about 700 bytes to 8 KB where today\'s cost under a hundred; ML-DSA-65 with its key is about 5.3 KB per input.'; }, 260);
+      return;
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && auto && !timer) timer = setTimeout(tick, 3600);
+      }, { threshold: .35 }).observe(fig);
+    }
+  }
+
+  document.querySelectorAll('[data-pqs]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

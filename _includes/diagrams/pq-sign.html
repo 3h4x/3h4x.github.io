@@ -1,0 +1,209 @@
+<figure class="dg pqg" data-pqg data-lib="{{ '/assets/js/pq-noble.min.js' | relative_url }}" aria-labelledby="pqg-cap">
+  <div class="pqg-scroll"><div class="pqg-inner">
+    <div class="pqg-controls">
+      <label class="pqg-msg"><span>message</span><input type="text" value="send 1 coin to Alice" maxlength="80" spellcheck="false" aria-label="Message to sign"></label>
+      <button type="button" class="pqg-btn" data-act="sign" disabled>new keys, sign</button>
+      <button type="button" class="pqg-btn pqg-btn--ghost" data-act="tamper" disabled>change one letter</button>
+    </div>
+    <div class="pqg-lane is-ec">
+      <div class="pqg-head"><b>ECDSA</b> secp256k1 <span class="pqg-verdict"></span></div>
+      <canvas class="pqg-map" role="img" aria-label="Bytes of an ECDSA public key and signature" width="815" height="5" style="max-width:815px"></canvas>
+      <div class="pqg-stats"></div>
+    </div>
+    <div class="pqg-lane is-pq">
+      <div class="pqg-head"><b>ML-DSA-65</b> FIPS 204 <span class="pqg-verdict"></span></div>
+      <canvas class="pqg-map" role="img" aria-label="Bytes of an ML-DSA-65 public key and signature" width="815" height="233" style="max-width:815px"></canvas>
+      <div class="pqg-stats"></div>
+    </div>
+    <div class="pqg-legend"><span><i class="is-key"></i>public key</span><span><i class="is-ec"></i>ECDSA signature</span><span><i class="is-sig"></i>ML-DSA-65 signature</span><span>one square = one byte, as generated in your browser</span></div>
+  </div></div>
+  <figcaption class="pqg-status" id="pqg-cap">Loading the signature library when this figure comes into view.</figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.pqg{margin:1.75em 0 2em;padding:1em 1.1em .9em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.pqg-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pqg-inner{min-width:560px}
+.pqg-controls{display:flex;flex-wrap:wrap;gap:.5em;align-items:flex-end;margin-bottom:.9em}
+.pqg-msg{flex:1 1 14em;display:flex;flex-direction:column;gap:.2em;font-size:12px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--dg-faint)}
+.pqg-msg input{font:inherit;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--dg-ink);background:var(--dg-surface);border:1px solid var(--dg-stroke);border-radius:8px;padding:.35em .6em}
+.pqg-btn{font:inherit;font-size:14px;font-weight:600;padding:.4em .9em;border-radius:1em;border:1px solid var(--dg-blue);background:var(--dg-blue);color:var(--dg-on-color);cursor:pointer}
+.pqg-btn--ghost{background:var(--dg-surface);color:var(--dg-blue)}
+.pqg-btn:disabled{opacity:.45;cursor:default}
+.pqg-lane{margin:.5em 0 .9em}
+.pqg-head{display:flex;align-items:center;gap:.45em;font-size:14px;color:var(--dg-muted);margin-bottom:.35em}
+.pqg-head b{color:var(--dg-ink);font-size:15px}
+.pqg-verdict{margin-left:auto;font-size:13px;font-weight:650;padding:.1em .65em;border-radius:1em;opacity:0;transition:opacity .3s}
+.pqg-verdict.is-ok{opacity:1;background:var(--dg-green-soft);color:var(--dg-green-text)}
+.pqg-verdict.is-bad{opacity:1;background:var(--dg-red-soft);color:var(--dg-red-text)}
+.pqg-map{display:block;width:100%;height:auto}
+.pqg-stats{margin-top:.3em;font-size:13px;color:var(--dg-muted);font-variant-numeric:tabular-nums;min-height:1.4em}
+.pqg-stats b{color:var(--dg-ink);font-weight:650}
+.pqg-legend{display:flex;flex-wrap:wrap;gap:1.1em;font-size:13px;color:var(--dg-muted)}
+.pqg-legend i{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.35em;vertical-align:-.05em}
+.pqg-legend i.is-key{background:var(--dg-stroke-strong)}
+.pqg-legend i.is-sig{background:var(--dg-blue)}
+.pqg-legend i.is-ec{background:var(--dg-red)}
+.pqg-status{margin:.8em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var COLS = 136, CELL = 5, GAP = 1;   // 136 bytes per row: ECDSA fits in one row, ML-DSA-65 takes 39
+  var loading = null;
+  function loadLib(src) {
+    if (window.PQLIB) return Promise.resolve(window.PQLIB);
+    if (!loading) loading = new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { window.PQLIB ? ok(window.PQLIB) : fail(new Error('no lib')); };
+      s.onerror = fail;
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+  function ms(n) { return n < 1 ? n.toFixed(2) : n < 10 ? n.toFixed(1) : Math.round(n).toString(); }
+  // Warm up once, then repeat until at least 40 ms have passed, so coarse browser timers do not dominate.
+  function time(fn) {
+    var r = fn(), n = 0, t0 = performance.now(), t;
+    do { r = fn(); n++; t = performance.now() - t0; } while (t < 40 && n < 200);
+    return { r: r, ms: t / n };
+  }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+
+  function init(fig) {
+    var input = fig.querySelector('input');
+    var btnSign = fig.querySelector('[data-act="sign"]');
+    var btnTamper = fig.querySelector('[data-act="tamper"]');
+    var status = fig.querySelector('.pqg-status');
+    var lanes = { ec: fig.querySelector('.pqg-lane.is-ec'), pq: fig.querySelector('.pqg-lane.is-pq') };
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var lib = null, state = null, drawToken = 0, busy = false;
+
+    function say(text) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = text; status.style.opacity = 1; }, 200);
+    }
+    function colors() {
+      var cs = getComputedStyle(fig);
+      return { key: cs.getPropertyValue('--dg-stroke-strong').trim(), pq: cs.getPropertyValue('--dg-blue').trim(), ec: cs.getPropertyValue('--dg-red').trim() };
+    }
+    // Draw key bytes then signature bytes, one square per byte; shade follows the byte's value.
+    function draw(lane, key, sig, animate) {
+      var canvas = lanes[lane].querySelector('.pqg-map');
+      var total = key.length + sig.length, rows = Math.ceil(total / COLS);
+      var dpr = window.devicePixelRatio || 1, step = CELL + GAP;
+      var w = COLS * step - GAP, h = rows * step - GAP;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      canvas.style.maxWidth = w + 'px';
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var c = colors();
+      var token = drawToken;
+      function cell(i) {
+        var b = i < key.length ? key[i] : sig[i - key.length];
+        ctx.fillStyle = i < key.length ? c.key : c[lane];
+        ctx.globalAlpha = .3 + .7 * (b / 255);
+        ctx.fillRect((i % COLS) * step, Math.floor(i / COLS) * step, CELL, CELL);
+      }
+      ctx.clearRect(0, 0, w, h);
+      if (!animate) { for (var i = 0; i < total; i++) cell(i); ctx.globalAlpha = 1; return Promise.resolve(); }
+      return new Promise(function (done) {
+        var t0 = null, drawn = 0, dur = Math.min(1800, 250 + total * .3);
+        function frame(t) {
+          if (token !== drawToken) return done();
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur), upto = Math.floor(total * k);
+          for (; drawn < upto; drawn++) cell(drawn);
+          ctx.globalAlpha = 1;
+          if (k < 1) requestAnimationFrame(frame); else done();
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+    function verdict(lane, ok) {
+      var v = lanes[lane].querySelector('.pqg-verdict');
+      v.className = 'pqg-verdict ' + (ok ? 'is-ok' : 'is-bad');
+      v.textContent = ok ? 'signature valid' : 'signature rejected';
+    }
+    function clearVerdicts() { fig.querySelectorAll('.pqg-verdict').forEach(function (v) { v.className = 'pqg-verdict'; }); }
+
+    function sign() {
+      if (busy) return;
+      busy = true;
+      signRun().catch(function () {
+        status.textContent = 'Signing failed in this browser. ML-DSA-65: 1,952-byte public key and 3,309-byte signature; ECDSA: 33 and 64.';
+      }).then(function () { busy = false; btnSign.disabled = btnTamper.disabled = false; });
+    }
+    async function signRun() {
+      drawToken++;
+      btnSign.disabled = btnTamper.disabled = true;
+      clearVerdicts();
+      var msg = new TextEncoder().encode(input.value);
+      var ec = lib.secp256k1, pq = lib.ml_dsa65;
+      var ecSk = ec.utils.randomSecretKey(), ecPk = ec.getPublicKey(ecSk, true);
+      var ecSg = time(function () { return ec.sign(msg, ecSk); });
+      var ecVf = time(function () { return ec.verify(ecSg.r, msg, ecPk); });
+      var pqK = pq.keygen();
+      var pqSg = time(function () { return pq.sign(msg, pqK.secretKey); });
+      var pqVf = time(function () { return pq.verify(pqSg.r, msg, pqK.publicKey); });
+      var ecKg = { r: ecPk }, pqKg = { r: pqK };
+      state = { msg: input.value, ec: { pk: ecKg.r, sig: ecSg.r }, pq: { pk: pqKg.r.publicKey, sig: pqSg.r } };
+      lanes.ec.querySelector('.pqg-stats').innerHTML = 'public key <b>' + ecKg.r.length + ' B</b> · signature <b>' + ecSg.r.length + ' B</b> · sign ' + ms(ecSg.ms) + ' ms · verify ' + ms(ecVf.ms) + ' ms';
+      lanes.pq.querySelector('.pqg-stats').innerHTML = 'public key <b>' + fmt(pqKg.r.publicKey.length) + ' B</b> · signature <b>' + fmt(pqSg.r.length) + ' B</b> · sign ' + ms(pqSg.ms) + ' ms · verify ' + ms(pqVf.ms) + ' ms';
+      say('Your browser just made both key pairs and signed the message with each. Every square is a byte that a spend puts on chain.');
+      await draw('ec', state.ec.pk, state.ec.sig, !reduce);
+      verdict('ec', ecVf.r);
+      await draw('pq', state.pq.pk, state.pq.sig, !reduce);
+      verdict('pq', pqVf.r);
+      var ecBytes = state.ec.pk.length + state.ec.sig.length, pqBytes = state.pq.pk.length + state.pq.sig.length;
+      say('Signature ' + state.ec.sig.length + ' bytes against ' + fmt(state.pq.sig.length) + '; with the public key, ' + ecBytes + ' against ' + fmt(pqBytes) + '. The timings are this browser\'s own.');
+    }
+    function tamper() {
+      if (!state || busy) return;
+      var s = input.value || ' ';
+      var i = Math.floor(Math.random() * s.length);
+      var ch = s[i] === 'x' ? 'y' : 'x';
+      input.value = s.slice(0, i) + ch + s.slice(i + 1);
+      var msg = new TextEncoder().encode(input.value);
+      verdict('ec', lib.secp256k1.verify(state.ec.sig, msg, state.ec.pk));
+      verdict('pq', lib.ml_dsa65.verify(state.pq.sig, msg, state.pq.pk));
+      say('One letter changed, so both signatures are rejected. The bigger signature buys the same guarantee, one that a quantum computer does not break.');
+    }
+
+    btnSign.addEventListener('click', sign);
+    btnTamper.addEventListener('click', tamper);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && lib) sign(); });
+    // Typing changes the message: check the stored signatures against it, so a verdict never describes other text.
+    input.addEventListener('input', function () {
+      if (!state || busy) return;
+      var msg = new TextEncoder().encode(input.value);
+      verdict('ec', lib.secp256k1.verify(state.ec.sig, msg, state.ec.pk));
+      verdict('pq', lib.ml_dsa65.verify(state.pq.sig, msg, state.pq.pk));
+    });
+    new MutationObserver(function () {
+      if (!state || busy) return;
+      draw('ec', state.ec.pk, state.ec.sig, false);
+      draw('pq', state.pq.pk, state.pq.sig, false);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    function start() {
+      loadLib(fig.dataset.lib).then(function (l) { lib = l; sign(); }, function () {
+        fig.querySelector('.pqg-inner').hidden = true;
+        status.textContent = 'The signature library did not load. ML-DSA-65: 1,952-byte public key and 3,309-byte signature; ECDSA: 33 and 64.';
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { io.disconnect(); start(); }
+      }, { threshold: .1 });
+      io.observe(fig);
+    } else { start(); }
+  }
+
+  document.querySelectorAll('[data-pqg]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
