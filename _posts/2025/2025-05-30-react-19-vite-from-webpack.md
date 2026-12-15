@@ -1,12 +1,12 @@
 ---
 layout: post
-title: "React 19 + Vite — what changed from the webpack days"
+title: "React 19 + Vite: what changed from the webpack days"
 categories: tech
 tags: [react, vite, typescript, devtools]
 comments: True
 ---
 
-I've been building React apps since the `create-react-app` days. Webpack configs, Babel plugins, 45-second cold starts. It was fine — it was all we had. Then Vite happened, and then React 19, and now frontend development feels like a different job. A better one.
+I've been building React apps since the `create-react-app` days. Webpack configs, Babel plugins, 45-second cold starts. It was fine. It was all we had. Then Vite happened, and then React 19, and now frontend development feels like a different job. A better one.
 
 <!-- readmore -->
 
@@ -31,13 +31,13 @@ Vite does something different: it uses native ES modules in the browser during d
 
 `esbuild` is written in Go and is 10-100x faster than the JavaScript-based alternatives. Dependency pre-bundling (the thing that handles `node_modules`) runs once and caches. After that, cold start is almost instant.
 
-For production builds, Vite uses `rollup` under the hood — still fast, great tree-shaking, solid output.
+For production builds, Vite uses `rollup` under the hood: still fast, great tree-shaking, solid output.
 
 ## HMR that actually works
 
 Hot module replacement in webpack always felt a bit fragile. Sometimes it worked. Sometimes the page refreshed anyway. Sometimes you had to restart the dev server because state got weird.
 
-Vite's HMR is built around ES modules. When you change a file, only that module and its dependents update. React's fast refresh integrates cleanly — component state is preserved across edits. Change the styling of a component, the state stays. Change the logic, it reloads the component.
+Vite's HMR is built around ES modules. When you change a file, only that module and its dependents update. React's fast refresh integrates cleanly: component state is preserved across edits. Change the styling of a component and the state stays. Change the logic and it reloads the component.
 
 In practice, this means you edit code and see the result almost immediately without losing your place in the app. It sounds small. After a week it feels essential.
 
@@ -80,7 +80,7 @@ export default defineConfig({
 
 That's a full config for a typical app. Alias for `@/` imports, API proxy for dev, source maps in prod, manual chunk splitting. Equivalent webpack config would be several times longer.
 
-## React 19 — what actually changed
+## React 19: what actually changed
 
 React 19 shipped with several things I was excited about and a few I haven't used yet. Let's be honest about which is which.
 
@@ -146,14 +146,14 @@ const [optimisticItems, addOptimisticItem] = useOptimistic(
 
 Update the UI immediately, roll back if the server request fails. Way cleaner than managing this manually.
 
-**Server Components** — I haven't used these in a Vite SPA context. They're Next.js territory. For a plain Vite app, this doesn't apply. Don't let the hype confuse the picture: React 19 is a great upgrade for SPAs without touching RSC at all.
+**Server Components**: I haven't used these in a Vite SPA context. They're Next.js territory. For a plain Vite app, this doesn't apply. Don't let the hype confuse the picture: React 19 is a great upgrade for SPAs without touching RSC at all.
 
 ## The React Compiler
 
 React 19 ships with the experimental React Compiler (formerly React Forget). The idea: the compiler automatically adds the equivalent of `useMemo`, `useCallback`, and `memo` where needed. You write plain React, the compiler figures out the memoization.
 
 ```typescript
-// vite.config.ts — enabling the compiler
+// vite.config.ts: enabling the compiler
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -168,19 +168,19 @@ export default defineConfig({
 });
 ```
 
-I've tried it on a couple of projects. For most code it works as advertised. It's still opt-in and marked experimental. If you're writing idiomatic React (no mutation of props, no side effects outside effects), it handles things well. Worth trying — you can always disable it per component with `'use no memo'`.
+I've tried it on a couple of projects. For most code it works as advertised. It's still opt-in and marked experimental. If you're writing idiomatic React (no mutation of props, no side effects outside effects), it handles things well. Worth trying: you can always disable it per component with `'use no memo'`.
 
 ## Plugin ecosystem
 
-Webpack plugins → Vite plugins. Most of the things you relied on have equivalents:
+Webpack plugins become Vite plugins. Most of the things you relied on have equivalents:
 
-- `@vitejs/plugin-react` — React + Fast Refresh
-- `vite-plugin-svgr` — SVG as React components
-- `vite-tsconfig-paths` — TypeScript path aliases from `tsconfig`
-- `vite-plugin-checker` — TypeScript type checking in dev (Vite doesn't type-check by default — it just strips types with esbuild)
-- `rollup-plugin-visualizer` — bundle analysis
+- `@vitejs/plugin-react`: React + Fast Refresh
+- `vite-plugin-svgr`: SVG as React components
+- `vite-tsconfig-paths`: TypeScript path aliases from `tsconfig`
+- `vite-plugin-checker`: TypeScript type checking in dev (Vite doesn't type-check by default; it just strips types with esbuild)
+- `rollup-plugin-visualizer`: bundle analysis
 
-That last one is worth calling out: Vite doesn't run `tsc` during dev. This makes it faster but means type errors don't break the dev server. You need either `vite-plugin-checker` or `tsc --noEmit` in your CI pipeline. Don't skip this — silent type errors will bite you.
+That last one is worth calling out: Vite doesn't run `tsc` during dev. This makes it faster but means type errors don't break the dev server. You need either `vite-plugin-checker` or `tsc --noEmit` in your CI pipeline. Don't skip this. Silent type errors will bite you.
 
 ```json
 // package.json
@@ -197,13 +197,13 @@ Run `tsc --noEmit` as part of `build`. Type errors block the production build bu
 
 ## Environment variables
 
-Webpack had `process.env.REACT_APP_*`. Vite uses `import.meta.env.VITE_*`. The prefix requirement is intentional — anything without `VITE_` stays on the server side and isn't exposed to the browser bundle.
+Webpack had `process.env.REACT_APP_*`. Vite uses `import.meta.env.VITE_*`. The prefix requirement is intentional: anything without `VITE_` stays on the server side and isn't exposed to the browser bundle.
 
 ```typescript
 // In your code
 const apiUrl = import.meta.env.VITE_API_URL;
 
-// TypeScript support — create src/vite-env.d.ts
+// TypeScript support: create src/vite-env.d.ts
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
@@ -227,11 +227,11 @@ On a mid-sized React app (about 80 components, `react-router`, a UI library, som
 - webpack HMR: 1-3 seconds (sometimes full refresh)
 - Vite HMR: under 100ms
 
-Production builds are closer — webpack and Vite both take 20-40 seconds depending on optimizations. The dev experience difference is where Vite wins decisively.
+Production builds are closer: webpack and Vite both take 20-40 seconds depending on optimizations. The dev experience difference is where Vite wins decisively.
 
 ## Should you migrate existing projects?
 
-If the project is actively developed: yes, eventually. The migration is mostly mechanical — update config files, rename env vars, swap a few imports. The React 18 → 19 upgrade is separate and needs its own attention (`ReactDOM.createRoot` was already 18, so if you're on 18 you're most of the way there).
+If the project is actively developed: yes, eventually. The migration is mostly mechanical: update config files, rename env vars, swap a few imports. The React 18 to 19 upgrade is separate and needs its own attention (`ReactDOM.createRoot` was already 18, so if you're on 18 you're most of the way there).
 
 If it's stable and rarely touched: probably not worth the disruption. `webpack` still works. CRA apps still build. Don't migrate for the sake of it.
 

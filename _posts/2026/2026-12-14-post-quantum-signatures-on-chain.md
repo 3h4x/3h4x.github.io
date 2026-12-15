@@ -32,7 +32,7 @@ Post-quantum signatures are not slow. They are big. The figure below is not a re
 
 | Scheme | Public key | Signature | Assumption | Breaks under Shor |
 |---|---:|---:|---|---|
-| ECDSA secp256k1 | 33 B | 64 B compact, 71–73 B in Bitcoin | elliptic curve | yes |
+| ECDSA secp256k1 | 33 B | 64 B compact, 71-73 B in Bitcoin | elliptic curve | yes |
 | Schnorr (BIP-340) | 32 B | 64 B | elliptic curve | yes |
 | Ed25519 | 32 B | 64 B | elliptic curve | yes |
 | BLS12-381 | 48 B | 96 B (aggregatable) | pairing | yes |

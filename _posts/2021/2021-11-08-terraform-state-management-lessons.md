@@ -1,20 +1,20 @@
 ---
 layout: post
-title: "Terraform state management — best practices I follow religiously"
+title: "Terraform state management: best practices I follow religiously"
 categories: tech
 tags: [terraform, aws, infrastructure as code, devtools]
 comments: True
 ---
 
-State is Terraform's Achilles heel and nobody really talks about it until something goes wrong. I've been using S3 backend with DynamoDB locking from day one — I've seen enough horror stories from teams that didn't. Here's what I do and why.
+State is Terraform's Achilles heel and nobody really talks about it until something goes wrong. I've been using S3 backend with DynamoDB locking from day one. I've seen enough horror stories from teams that didn't. Here's what I do and why.
 
 <!-- readmore -->
 
 ## What state actually is
 
-Quick refresher for context. Terraform doesn't query your cloud provider to figure out what exists — it maintains a local record of what *it* created. That record is the state file (`terraform.tfstate`). When you run `plan`, Terraform compares your `.tf` files to the state file, then queries the provider only to reconcile differences.
+Quick refresher for context. Terraform doesn't query your cloud provider to figure out what exists; it maintains a local record of what *it* created. That record is the state file (`terraform.tfstate`). When you run `plan`, Terraform compares your `.tf` files to the state file, then queries the provider only to reconcile differences.
 
-This design is fast and provider-agnostic, but it means the state file is a source of truth. If it gets out of sync with reality — whether because someone made a manual change in the AWS console, or two people applied at the same time, or the file got corrupted — you're in trouble.
+This design is fast and provider-agnostic, but it means the state file is a source of truth. If it gets out of sync with reality (whether because someone made a manual change in the AWS console, or two people applied at the same time, or the file got corrupted), you're in trouble.
 
 The default behavior stores state locally. That works fine for one person on one machine. The moment you have a second person or a second machine, you need remote state.
 
@@ -34,7 +34,7 @@ terraform {
 }
 ```
 
-A few things worth calling out here. `encrypt = true` is not optional — your state file contains secrets. Database passwords, API keys, anything Terraform manages that has sensitive outputs ends up in plaintext in the state file. Encrypt it at rest with a KMS key if you're serious about it:
+A few things worth calling out here. `encrypt = true` is not optional: your state file contains secrets. Database passwords, API keys, anything Terraform manages that has sensitive outputs ends up in plaintext in the state file. Encrypt it at rest with a KMS key if you're serious about it:
 
 ```hcl
 kms_key_id = "arn:aws:kms:eu-west-1:123456789:key/your-key-id"
@@ -73,7 +73,7 @@ Yes, I see the chicken-and-egg problem: you need Terraform to create the locking
 
 ## Workspaces vs separate backends
 
-`terraform workspace` lets you maintain multiple state files from the same configuration. Sounds appealing — one codebase, multiple environments:
+`terraform workspace` lets you maintain multiple state files from the same configuration. Sounds appealing: one codebase, multiple environments:
 
 ```bash
 terraform workspace new staging
@@ -82,7 +82,7 @@ terraform workspace select staging
 terraform apply
 ```
 
-I used this approach for about six months before abandoning it. The problem is that workspaces share the same backend config. Your `staging` and `production` state files both live in the same S3 bucket, in the same key prefix. That's fine until you accidentally `select production` when you meant `select staging`. The workspace name is just a string — there's no blast-radius isolation.
+I used this approach for about six months before abandoning it. The problem is that workspaces share the same backend config. Your `staging` and `production` state files both live in the same S3 bucket, in the same key prefix. That's fine until you accidentally `select production` when you meant `select staging`. The workspace name is just a string; there's no blast-radius isolation.
 
 The approach I use now: separate state files, separate backend configurations, sometimes separate AWS accounts for production. Each environment is a separate Terraform root module with its own backend block:
 
@@ -110,7 +110,7 @@ It happens. A failed apply mid-way through, a network blip while writing the sta
 terraform state pull > current.tfstate
 ```
 
-Look at it. Actually read it. The state file is JSON — it has a `resources` array with every managed resource, its type, name, and the provider-side attributes Terraform knows about. Find out what's wrong before you try to fix it.
+Look at it. Actually read it. The state file is JSON; it has a `resources` array with every managed resource, its type, name, and the provider-side attributes Terraform knows about. Find out what's wrong before you try to fix it.
 
 **Re-import a resource that fell out of state:**
 
@@ -159,7 +159,7 @@ Fix the state, fix the config, then run a full `plan` and verify it shows only w
 
 ## Sensitive values in state
 
-I mentioned this above but it deserves its own section. Anything marked `sensitive = true` in your Terraform config is still stored in plaintext in the state file. The `sensitive` flag only controls whether the value is redacted in CLI output — it doesn't encrypt it in state.
+I mentioned this above but it deserves its own section. Anything marked `sensitive = true` in your Terraform config is still stored in plaintext in the state file. The `sensitive` flag only controls whether the value is redacted in CLI output; it doesn't encrypt it in state.
 
 ```hcl
 output "db_password" {
@@ -168,7 +168,7 @@ output "db_password" {
 }
 ```
 
-This means everyone with access to the state file can read every secret your infrastructure manages. S3 bucket encryption helps. IAM policies restricting who can read the state bucket help more. And ideally, you're not storing secrets in Terraform state at all — you're using `aws_secretsmanager_secret` to create the secret container and storing the actual value out-of-band.
+This means everyone with access to the state file can read every secret your infrastructure manages. S3 bucket encryption helps. IAM policies restricting who can read the state bucket help more. And ideally, you're not storing secrets in Terraform state at all; you're using `aws_secretsmanager_secret` to create the secret container and storing the actual value out-of-band.
 
 ## Practical habits
 
@@ -195,6 +195,6 @@ terraform state list
 
 Returns every resource address in state. Good sanity check before destructive operations.
 
-State management isn't glamorous. It's the plumbing of Terraform. But getting it right — remote backend, locking, versioning, separate environments — is what separates "it works on my machine" from infrastructure you can confidently run in production.
+State management isn't glamorous. It's the plumbing of Terraform. But getting it right (remote backend, locking, versioning, separate environments) is what separates "it works on my machine" from infrastructure you can confidently run in production.
 
 3h4x

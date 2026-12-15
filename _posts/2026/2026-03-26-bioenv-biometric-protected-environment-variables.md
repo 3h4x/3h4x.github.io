@@ -12,15 +12,15 @@ I haven't been around here for quite some time. 6 years to be exact! Life got bu
 
 ## The problem
 
-If you're a developer you probably have `.env` files scattered across your projects. Database credentials, API keys, cloud tokens — all sitting there in plaintext. We all know it's not great but we do it anyway because it's convenient.
+If you're a developer you probably have `.env` files scattered across your projects. Database credentials, API keys, cloud tokens, all sitting there in plaintext. We all know it's not great but we do it anyway because it's convenient.
 
 I've been thinking about this for a while. We have `Touch ID` on our Macs, we have `Keychain`, we have hardware-backed encryption. Why are we still storing secrets in plain text files? There has to be a better way!
 
 ## bioenv
 
-So I built `bioenv` — a CLI tool that replaces `.env` files with biometric-protected encrypted storage. One fingerprint tap and your secrets are loaded into the shell. No fingerprint, no secrets. Simple as that.
+So I built `bioenv`, a CLI tool that replaces `.env` files with biometric-protected encrypted storage. One fingerprint tap and your secrets are loaded into the shell. No fingerprint, no secrets. Simple as that.
 
-It's written in `Swift` with zero external dependencies. Just macOS frameworks — `Security`, `LocalAuthentication`, and `CryptoKit`. The whole thing is ~500 lines of code.
+It's written in `Swift` with zero external dependencies. Just macOS frameworks: `Security`, `LocalAuthentication`, and `CryptoKit`. The whole thing is ~500 lines of code.
 
 ## How it works
 
@@ -102,7 +102,7 @@ Done. Everything works exactly the same, the only difference is a Touch ID promp
 
 ## What's inside
 
-The architecture is dead simple — 5 files, each doing one thing:
+The architecture is dead simple: 5 files, each doing one thing:
 
 | File | What it does |
 |------|-------------|
@@ -118,10 +118,10 @@ No `ArgumentParser`, no package dependencies. I wanted this to be self-contained
 
 I want to be honest about what this is and what it isn't:
 
-- **macOS only** — it needs Keychain and LocalAuthentication framework, so no Linux, sorry
-- **Device-bound keys** — by default your encryption keys don't leave your Mac. If you get a new one you'll need to re-import
-- **No team sharing** — this is for personal developer secrets. For teams use Vault or 1Password
-- **iCloud sync needs Apple Developer cert** — ad-hoc signing works for everything else but iCloud Keychain requires the $99/yr certificate
+- **macOS only**: it needs Keychain and LocalAuthentication framework, so no Linux, sorry
+- **Device-bound keys**: by default your encryption keys don't leave your Mac. If you get a new one you'll need to re-import
+- **No team sharing**: this is for personal developer secrets. For teams use Vault or 1Password
+- **iCloud sync needs Apple Developer cert**: ad-hoc signing works for everything else but iCloud Keychain requires the $99/yr certificate
 
 ## Why Swift?
 
@@ -131,7 +131,7 @@ I wanted native macOS integration without any FFI or bridging hacks. `Swift` giv
 
 I'm thinking about adding shell completions and maybe a `brew` formula to make installation easier. If there's interest I might look into supporting multiple profiles per project (dev/staging/prod secrets).
 
-Speaking of macOS security — `bioenv` protects your secrets but what about the rest of your system? I've been working on `macosx-audit`, a tool to audit your Mac's security configuration. That's going to be the next post, stay tuned!
+Speaking of macOS security, `bioenv` protects your secrets but what about the rest of your system? I've been working on `macosx-audit`, a tool to audit your Mac's security configuration. That's going to be the next post, stay tuned!
 
 Check it out on GitHub: [github.com/3h4x/bioenv](https://github.com/3h4x/bioenv)
 

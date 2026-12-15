@@ -1,12 +1,12 @@
 ---
 layout: post
-title: "SQLite as the production database — when it's actually fine"
+title: "SQLite as the production database: when it's actually fine"
 categories: tech
 tags: [sqlite, database, tools]
 comments: True
 ---
 
-Every time someone mentions using SQLite in production, the response is predictable: "it doesn't scale," "no concurrent writes," "use Postgres." And they're right — if you're building the next Twitter. But most of us aren't. Most of us are running apps that serve hundreds of requests per minute, not thousands per second. And for that, SQLite is not just fine — it's better.
+Every time someone mentions using SQLite in production, the response is predictable: "it doesn't scale," "no concurrent writes," "use Postgres." And they're right, if you're building the next Twitter. But most of us aren't. Most of us are running apps that serve hundreds of requests per minute, not thousands per second. And for that, SQLite is not just fine; it's better.
 
 <!-- readmore -->
 
@@ -31,7 +31,7 @@ SQLite can handle:
 
 If your Express app handles 100 requests/second and each request does 2-3 queries, you're at maybe 300 queries/second. SQLite won't even notice.
 
-The real limitation is **concurrent writes**. SQLite uses a single-writer model — only one write transaction at a time. For read-heavy workloads (which most web apps are), this doesn't matter. For write-heavy workloads, you'll hit contention.
+The real limitation is **concurrent writes**. SQLite uses a single-writer model: only one write transaction at a time. For read-heavy workloads (which most web apps are), this doesn't matter. For write-heavy workloads, you'll hit contention.
 
 ## WAL mode is mandatory
 
@@ -45,21 +45,21 @@ db.pragma('cache_size = -32000'); // 32MB page cache
 db.pragma('temp_store = MEMORY');
 ```
 
-WAL (Write-Ahead Logging) mode changes everything. Without it, a write takes an exclusive lock on the entire file — all reads block. With WAL, writers append to a separate log file. Readers continue reading the last consistent snapshot. They never block each other.
+WAL (Write-Ahead Logging) mode changes everything. Without it, a write takes an exclusive lock on the entire file: all reads block. With WAL, writers append to a separate log file. Readers continue reading the last consistent snapshot. They never block each other.
 
-The mechanics: WAL mode maintains a `.db-wal` file alongside the main database. Writes go there first. Reads check the WAL for recent pages, fall back to the main file for the rest. Periodically (or on demand), SQLite checkpoints the WAL back into the main file. This is automatic — you don't manage it.
+The mechanics: WAL mode maintains a `.db-wal` file alongside the main database. Writes go there first. Reads check the WAL for recent pages, fall back to the main file for the rest. Periodically (or on demand), SQLite checkpoints the WAL back into the main file. This is automatic; you don't manage it.
 
 `busy_timeout = 5000` is equally important. Without it, a second writer gets `SQLITE_BUSY` immediately and your app throws. With 5000ms timeout, SQLite retries for up to 5 seconds before giving up. This resolves almost all write contention in practice for typical web workloads. Set it. Always.
 
-`synchronous = NORMAL` is a safe middle ground. `FULL` fsync on every write — safe but slow. `OFF` — fast but data loss on power failure. `NORMAL` syncs at safe points (WAL checkpoints), which is fast and durable enough for most applications.
+`synchronous = NORMAL` is a safe middle ground. `FULL` fsync on every write: safe but slow. `OFF`: fast but data loss on power failure. `NORMAL` syncs at safe points (WAL checkpoints), which is fast and durable enough for most applications.
 
 `cache_size = -32000` sets the page cache to 32MB (negative values mean kilobytes). SQLite's default is 2MB, which is tiny. More cache means fewer disk reads. For any database over a few MB, bump this up.
 
-## better-sqlite3 vs sql.js — which one
+## better-sqlite3 vs sql.js: which one
 
 For Node.js there are two main options. They're very different.
 
-**better-sqlite3** is a native addon. It wraps the C SQLite library directly. All operations are synchronous (which sounds wrong but is actually great for SQLite — no async overhead, no callbacks, simpler code).
+**better-sqlite3** is a native addon. It wraps the C SQLite library directly. All operations are synchronous (which sounds wrong but is actually great for SQLite: no async overhead, no callbacks, simpler code).
 
 ```javascript
 import Database from 'better-sqlite3';
@@ -68,7 +68,7 @@ const db = new Database('./app.db');
 db.pragma('journal_mode = WAL');
 db.pragma('busy_timeout = 5000');
 
-// Synchronous — no await, no callbacks
+// Synchronous: no await, no callbacks
 const user = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
 const users = db.prepare('SELECT * FROM users WHERE active = 1').all();
 
@@ -81,7 +81,7 @@ const transfer = db.transaction((from, to, amount) => {
 transfer(accountA, accountB, 100);
 ```
 
-**sql.js** is SQLite compiled to WebAssembly. It runs entirely in JavaScript — no native compilation, works in browsers, works anywhere. The trade-off: it loads the whole database into memory. Every write requires serializing back to a `Uint8Array` if you want to persist it. It's not for server-side production databases.
+**sql.js** is SQLite compiled to WebAssembly. It runs entirely in JavaScript: no native compilation, works in browsers, works anywhere. The trade-off: it loads the whole database into memory. Every write requires serializing back to a `Uint8Array` if you want to persist it. It's not for server-side production databases.
 
 Use `better-sqlite3` for server-side apps. Use `sql.js` if you need SQLite in a browser, Electron renderer, or Cloudflare Workers (with some adapter magic).
 
@@ -165,7 +165,7 @@ Runs at startup, idempotent, no external tool required. For a side project, this
 sqlite3 /data/app.db ".backup /backups/app_$(date +%Y%m%d_%H%M%S).db"
 ```
 
-That's a consistent, point-in-time backup. No `pg_dump`, no credentials, no "is the backup valid" anxiety. The backup is a regular SQLite file — open it and query it to verify.
+That's a consistent, point-in-time backup. No `pg_dump`, no credentials, no "is the backup valid" anxiety. The backup is a regular SQLite file: open it and query it to verify.
 
 The `.backup` command uses SQLite's online backup API. It's safe while the app is running with WAL mode. It locks briefly at the start and end, but reads and writes continue normally in between. For a 50MB database, the whole thing takes under a second.
 
@@ -173,7 +173,7 @@ I run this on a cron every hour and keep the 100 most recent backups. That's 4 d
 
 ## What I miss from Postgres
 
-**Full-text search.** SQLite has FTS5, but Postgres's `tsvector` + `tsquery` is more mature and flexible. For basic search, FTS5 works. For anything involving ranking, stemming across languages, or complex queries — Postgres wins.
+**Full-text search.** SQLite has FTS5, but Postgres's `tsvector` + `tsquery` is more mature and flexible. For basic search, FTS5 works. For anything involving ranking, stemming across languages, or complex queries, Postgres wins.
 
 **JSON queries.** SQLite has `json_extract()` and it works, but Postgres's `jsonb` operators are more ergonomic. If your app stores a lot of semi-structured data, Postgres is a better fit.
 

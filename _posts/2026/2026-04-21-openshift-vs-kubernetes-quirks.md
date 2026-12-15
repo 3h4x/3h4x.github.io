@@ -1,14 +1,14 @@
 ---
 layout: post
-title: "OpenShift is Kubernetes, except when it isn't — notes after touching it again"
+title: "OpenShift is Kubernetes, except when it isn't: notes after touching it again"
 categories: tech
 tags: [openshift, kubernetes, prometheus, monitoring, devops, platform, redhat]
 comments: True
 ---
 
-"OpenShift is just Kubernetes with a web console, right?" — that was the question. The short answer is yes, and that is exactly the trap. The API is Kubernetes. `kubectl` works. Your manifests mostly apply. And then you hit four or five things that behave nothing like plain Kubernetes and cost you a day each until you learn the shape of them.
+"OpenShift is just Kubernetes with a web console, right?" That was the question. The short answer is yes, and that is exactly the trap. The API is Kubernetes. `kubectl` works. Your manifests mostly apply. And then you hit four or five things that behave nothing like plain Kubernetes and cost you a day each until you learn the shape of them.
 
-I've spent most of the last decade on vanilla Kubernetes — EKS, GKE, and a pile of self-managed things before that — with a few OpenShift touchpoints in older lives and one recent one. This post is a write-up of the quirks that have bitten me or people around me, including the big one: **you cannot customize OpenShift's platform Prometheus**. Not "it's hard", not "you need to know the right flag" — the operator actively undoes your edits. That alone is worth writing down.
+I've spent most of the last decade on vanilla Kubernetes (EKS, GKE, and a pile of self-managed things before that) with a few OpenShift touchpoints in older lives and one recent one. This post is a write-up of the quirks that have bitten me or people around me, including the big one: **you cannot customize OpenShift's platform Prometheus**. Not "it's hard", not "you need to know the right flag". The operator actively undoes your edits. That alone is worth writing down.
 
 <!-- readmore -->
 
@@ -18,10 +18,10 @@ OpenShift is Red Hat's Kubernetes distribution. Upstream Kubernetes at its core,
 
 - **Routes** (a pre-Ingress Red Hat concept) sit alongside Ingress. Both work. They do slightly different things. You'll see both in the same cluster.
 - **SecurityContextConstraints** (SCCs) are enforced by default. Your pod can't run as root unless a service account is bound to a permissive SCC. Most upstream Helm charts don't know this.
-- **Projects** instead of Namespaces (they're Namespaces under the hood with extra annotations, but regular users can't `kubectl create namespace` — they `oc new-project`).
+- **Projects** instead of Namespaces (they're Namespaces under the hood with extra annotations, but regular users can't `kubectl create namespace`, they `oc new-project`).
 - **Cluster Monitoring Operator** installs and *owns* a Prometheus stack in `openshift-monitoring`. You can look at it. You cannot meaningfully change it. More on this below.
 - **OperatorHub / OLM** as the default way to install anything non-trivial. Helm works, but the cluster's center of gravity is operators.
-- **Cluster Version Operator** manages upgrades. You don't `apply` your way to a new version — you set a channel and let the CVO drive.
+- **Cluster Version Operator** manages upgrades. You don't `apply` your way to a new version; you set a channel and let the CVO drive.
 - **Built-in image registry**, ImageStreams, and (still, in 2026) the occasional stray `DeploymentConfig` in someone's repo that should have been a `Deployment` a decade ago.
 - **SELinux enforcing** on RHCOS nodes, which catches a surprising amount of otherwise-fine container images.
 
@@ -33,7 +33,7 @@ None of that is a problem on its own. The problem is when you show up with muscl
 
 ```bash
 # Create a project (a namespace + default network policy + default limits)
-oc new-project my-app      # NOT `kubectl create ns` — regular users can't
+oc new-project my-app      # NOT `kubectl create ns`, regular users can't
 
 # Drop into a running pod
 oc rsh my-app-xxx          # `kubectl exec -it ... -- /bin/sh` with better defaults
@@ -51,7 +51,7 @@ oc login --token=sha256~... --server=https://api.cluster.example.com:6443
 oc project my-app
 ```
 
-The one that trips people up hardest is `oc new-project` vs `kubectl create namespace`. On most OpenShift clusters, RBAC forbids regular users from creating Namespaces directly — the project request flow goes through a project-request template that RH ships, and `oc new-project` is what triggers it. If `kubectl create ns foo` gives you "forbidden", that's not a cluster misconfiguration, it's the design.
+The one that trips people up hardest is `oc new-project` vs `kubectl create namespace`. On most OpenShift clusters, RBAC forbids regular users from creating Namespaces directly. The project request flow goes through a project-request template that RH ships, and `oc new-project` is what triggers it. If `kubectl create ns foo` gives you "forbidden", that's not a cluster misconfiguration, it's the design.
 
 ## Pitfall #1: the static platform Prometheus
 
@@ -91,7 +91,7 @@ data:
 
 That's it. That's your knob. A short list of fields CMO will accept. Retention, storage, a handful of resource tweaks, node selectors, tolerations. Things like `additionalScrapeConfigs`, arbitrary `externalLabels`, custom remote-write with full flexibility, or mounting a secret the operator doesn't know about are not on the menu. The config schema is a [documented, finite surface](https://docs.openshift.com/container-platform/latest/observability/monitoring/configuring-the-monitoring-stack.html). If what you need isn't in it, you don't get to have it on the platform Prometheus.
 
-First time I watched this happen, I did it to myself. Edited the `prometheus-k8s` CR directly to add a scrape config, saved it, watched it land, moved on. Came back ten minutes later to check the target was up and the field was gone. Tried again — gone. Ran `oc get prometheus prometheus-k8s -n openshift-monitoring -o yaml -w` and watched my edit vanish inside of ninety seconds, clean. No error, no event I caught at first glance. The operator was doing what it's paid for. CMO's reconcile loop is on a resync period of a few minutes, but anything it notices via watch it stomps on almost immediately.
+First time I watched this happen, I did it to myself. Edited the `prometheus-k8s` CR directly to add a scrape config, saved it, watched it land, moved on. Came back ten minutes later to check the target was up and the field was gone. Tried again: gone. Ran `oc get prometheus prometheus-k8s -n openshift-monitoring -o yaml -w` and watched my edit vanish inside of ninety seconds, clean. No error, no event I caught at first glance. The operator was doing what it's paid for. CMO's reconcile loop is on a resync period of a few minutes, but anything it notices via watch it stomps on almost immediately.
 
 The useful event is there, you just have to know to look for it on the operator, not on the resource you edited:
 
@@ -103,7 +103,7 @@ oc -n openshift-monitoring logs deploy/cluster-monitoring-operator \
 The escape hatch is **User Workload Monitoring** (UWM), a *second* Prometheus in `openshift-user-workload-monitoring` that exists specifically so teams can have their own scrape targets. You enable it with a single field:
 
 ```yaml
-# cluster-monitoring-config — enables UWM
+# cluster-monitoring-config: enables UWM
 data:
   config.yaml: |
     enableUserWorkload: true
@@ -129,13 +129,13 @@ data:
               storage: 40Gi
 ```
 
-Now `ServiceMonitor`, `PodMonitor`, and `PrometheusRule` resources dropped into your *own* namespaces get picked up by the UWM Prometheus. The platform Prometheus continues to scrape platform things — kubelet, node-exporter, etcd (which you can't see anyway on ROSA/ARO), the API server, the operators — and ignores you.
+Now `ServiceMonitor`, `PodMonitor`, and `PrometheusRule` resources dropped into your *own* namespaces get picked up by the UWM Prometheus. The platform Prometheus continues to scrape platform things (kubelet, node-exporter, etcd (which you can't see anyway on ROSA/ARO), the API server, the operators) and ignores you.
 
 There's a silent failure mode hiding in here that I want to flag specifically because I've seen two different teams hit it:
 
 > A `ServiceMonitor` in your application namespace is picked up by **UWM Prometheus**, not the platform one. If UWM is not enabled, or your `ServiceMonitor` is mis-labelled, or it lives in a namespace not selected by UWM's `namespace-selector`, it is silently ignored. No error. No event. The resource just exists, and nothing scrapes it.
 
-The UWM Prometheus selects ServiceMonitors with an empty label selector across user-workload namespaces (essentially, everything outside `openshift-*` and `kube-*`). The gotcha isn't the ServiceMonitor's own label — it's whether the Service it points at actually carries the labels your selector claims:
+The UWM Prometheus selects ServiceMonitors with an empty label selector across user-workload namespaces (essentially, everything outside `openshift-*` and `kube-*`). The gotcha isn't the ServiceMonitor's own label; it's whether the Service it points at actually carries the labels your selector claims:
 
 ```yaml
 apiVersion: monitoring.coreos.com/v1
@@ -177,7 +177,7 @@ oc -n openshift-user-workload-monitoring exec -c prometheus \
 
 If your target isn't in that list, the ServiceMonitor isn't being picked up. Check the namespace it's in, the label selectors on the UWM Prometheus CR, and whether the service you're pointing at actually exists with matching labels.
 
-**Federation** is the other thing people reach for — "I'll just run my own Prometheus and federate the platform one." It works, but the platform Prometheus exposes `/federate` on an authenticated endpoint (bearer token for a service account with `cluster-monitoring-view`), and the default rate limits on the federation endpoint will make you sad if you try to pull the full cardinality through it at 15s. Use it for the handful of platform series you actually need, not as a general-purpose scrape source.
+**Federation** is the other thing people reach for: "I'll just run my own Prometheus and federate the platform one." It works, but the platform Prometheus exposes `/federate` on an authenticated endpoint (bearer token for a service account with `cluster-monitoring-view`), and the default rate limits on the federation endpoint will make you sad if you try to pull the full cardinality through it at 15s. Use it for the handful of platform series you actually need, not as a general-purpose scrape source.
 
 The lesson, the one I'd put on a card above my desk if I were going back to OpenShift full time: **do not fight the operator**. If the knob isn't exposed, the answer is UWM or a parallel stack, not a hand-edit that will outlive you by about ninety seconds.
 
@@ -195,7 +195,7 @@ Forget this and your receivers get stomped on the next reconcile, which is how P
 
 Upstream Helm charts assume containers can run as whatever UID the image wants, usually including root. OpenShift assigns containers a random UID per project and denies root unless an SCC explicitly allows it. This breaks a lot of charts in two specific, confusing ways.
 
-First flavor — the pod never starts, and the event says so:
+First flavor: the pod never starts, and the event says so:
 
 ```
 Error creating: pods "my-app-" is forbidden: unable to validate against
@@ -204,9 +204,9 @@ by user or serviceaccount, provider restricted-v2: .spec.securityContext.runAsUs
 Invalid value: 0: must be in the ranges: [1000680000, 1000689999]]
 ```
 
-That's the admission controller refusing the pod because nothing in its SCC set allows UID 0. The fix is never to patch the chart to `runAsUser: 1000680000` and hope — the UID range is per-project and will be different on the next namespace.
+That's the admission controller refusing the pod because nothing in its SCC set allows UID 0. The fix is never to patch the chart to `runAsUser: 1000680000` and hope; the UID range is per-project and will be different on the next namespace.
 
-Second flavor — the pod admits fine under `restricted-v2`, starts as a random UID like `1000680012`, and crashes because `/etc/something` isn't writable by that UID. The image was built assuming root and nobody noticed because it worked on Docker Desktop.
+Second flavor: the pod admits fine under `restricted-v2`, starts as a random UID like `1000680012`, and crashes because `/etc/something` isn't writable by that UID. The image was built assuming root and nobody noticed because it worked on Docker Desktop.
 
 To see which SCC actually admitted a running pod:
 
@@ -228,7 +228,7 @@ oc apply -f my-scc.yaml
 oc adm policy add-scc-to-user my-scc -z my-service-account
 ```
 
-The `nonroot-v2` SCC is the modern default target. If your chart can run as non-root with a read-only root FS and an emptyDir for scratch, `nonroot-v2` works and you don't need to grant anything. If it can't, fix the chart — don't loosen the SCC across the project.
+The `nonroot-v2` SCC is the modern default target. If your chart can run as non-root with a read-only root FS and an emptyDir for scratch, `nonroot-v2` works and you don't need to grant anything. If it can't, fix the chart, don't loosen the SCC across the project.
 
 The trap is that `anyuid` is the quick fix that ships to production and never gets tightened. Six months later you've got eight service accounts with `anyuid` and no one knows which still need it.
 
@@ -255,13 +255,13 @@ If you're porting a chart that uses Ingress, it usually just works. If you're po
 
 ## Pitfall #4: DeploymentConfig is not Deployment, and you should stop using it
 
-`DeploymentConfig` is the OpenShift-specific pre-cursor to upstream `Deployment`. It has ImageStream triggers and its own lifecycle hooks. It is effectively deprecated — Red Hat has been recommending `Deployment` for new workloads for years — but in 2026 you will still find `kind: DeploymentConfig` in templates in the wild. It behaves subtly differently: rolling updates go through the OpenShift deployer pod, not the kube controller manager, and when something goes wrong you end up debugging a deployer pod instead of a ReplicaSet rollout.
+`DeploymentConfig` is the OpenShift-specific pre-cursor to upstream `Deployment`. It has ImageStream triggers and its own lifecycle hooks. It is effectively deprecated: Red Hat has been recommending `Deployment` for new workloads for years, but in 2026 you will still find `kind: DeploymentConfig` in templates in the wild. It behaves subtly differently: rolling updates go through the OpenShift deployer pod, not the kube controller manager, and when something goes wrong you end up debugging a deployer pod instead of a ReplicaSet rollout.
 
 If you inherit a repo that uses `DeploymentConfig`, convert it. It's almost always a one-to-one port plus moving the image-change trigger to something Argo or Flux can see, or replacing the ImageStream with a plain registry reference.
 
 ## Pitfall #5: ImageStreams pretend to be images, right up until they don't
 
-The internal registry and ImageStream system are genuinely clever — `oc new-app` on a git URL, S2I builds, image-change triggers that redeploy on new tags. The trap is that `ImageStreamTag` is *not* a container image reference; it's an indirection that resolves to one. Pods that reference `image-registry.openshift-image-registry.svc:5000/myproj/myapp:latest` are talking to the internal registry service directly and skip the ImageStream. Pods with an `image` set to `myapp:latest` plus an image-change trigger on a `DeploymentConfig` go through the ImageStream, which resolves to a digest pinned at import time.
+The internal registry and ImageStream system are genuinely clever: `oc new-app` on a git URL, S2I builds, image-change triggers that redeploy on new tags. The trap is that `ImageStreamTag` is *not* a container image reference; it's an indirection that resolves to one. Pods that reference `image-registry.openshift-image-registry.svc:5000/myproj/myapp:latest` are talking to the internal registry service directly and skip the ImageStream. Pods with an `image` set to `myapp:latest` plus an image-change trigger on a `DeploymentConfig` go through the ImageStream, which resolves to a digest pinned at import time.
 
 Two failure modes fall out of this:
 
@@ -274,7 +274,7 @@ The shortest path away from all of this is: use external registry references wit
 
 On EKS, I upgrade by changing the version number in Terragrunt and watching. I wrote about that process [last year](/tech/2025/04/14/eks-upgrades-across-environments), and the cadence is "one minor version at a time, four environments, couple of weeks of baking". The whole thing is a set of API calls I choose to make.
 
-On OpenShift, you pick a **channel** (`stable-4.17`, `fast-4.17`, `candidate-4.17`) and the Cluster Version Operator tells you what upgrade paths are available. You don't freely pick a version — you get the graph of approved transitions. Which is good: it means Red Hat has tested the path you're taking. It's also different: you're no longer in full control of the sequence. Plan for it.
+On OpenShift, you pick a **channel** (`stable-4.17`, `fast-4.17`, `candidate-4.17`) and the Cluster Version Operator tells you what upgrade paths are available. You don't freely pick a version; you get the graph of approved transitions. Which is good: it means Red Hat has tested the path you're taking. It's also different: you're no longer in full control of the sequence. Plan for it.
 
 ```bash
 oc get clusterversion
@@ -282,7 +282,7 @@ oc adm upgrade  # shows what you can move to
 oc adm upgrade --to=4.17.12  # or just --to-latest for the channel
 ```
 
-Mid-upgrade, the ClusterVersion status tells you what's happening at a level of granularity EKS never exposed — per-operator progress, per-node MachineConfig rollout, which ClusterOperator is currently degraded. It's a better experience, honestly. It's also much more opinionated.
+Mid-upgrade, the ClusterVersion status tells you what's happening at a level of granularity EKS never exposed: per-operator progress, per-node MachineConfig rollout, which ClusterOperator is currently degraded. It's a better experience, honestly. It's also much more opinionated.
 
 ## When it's actually better than EKS
 
@@ -300,9 +300,9 @@ The cost is that it is a *platform*, not a toolkit. If your team's mental model 
 A few cases where I'd push back:
 
 - **You're a small team without a Red Hat subscription budget.** OKD (the upstream) exists but is not what most people mean when they say OpenShift, and supported OpenShift is not cheap. EKS + kube-prometheus-stack + Argo is a fraction of the cost.
-- **You need full control of Prometheus scrape targets, remote-write, and exemplars on a single instance.** The platform Prometheus doesn't do it and UWM has limits too. Run your own stack parallel to the platform one — at which point, why are you paying for OpenShift's monitoring?
+- **You need full control of Prometheus scrape targets, remote-write, and exemplars on a single instance.** The platform Prometheus doesn't do it and UWM has limits too. Run your own stack parallel to the platform one, at which point, why are you paying for OpenShift's monitoring?
 - **You want to live inside `kubectl` and raw manifests.** `oc` is strictly a superset, but the platform's center of gravity is the web console + Operators. If you're going to fight the opinions, that's friction forever.
-- **You're running one app on three nodes.** OpenShift's overhead — CMO, OLM, the router, the monitoring stack, ingress-operator, DNS-operator, etc. — is real. On a tiny cluster it's a tax.
+- **You're running one app on three nodes.** OpenShift's overhead (CMO, OLM, the router, the monitoring stack, ingress-operator, DNS-operator, etc.) is real. On a tiny cluster it's a tax.
 
 OpenShift earns its keep on clusters with actual breadth: many teams, many services, a platform group that wants *one* supported thing and doesn't want to argue about Helm chart versions every quarter. On those, the pitfalls above are cheap once you've paid them once.
 
@@ -327,7 +327,7 @@ If I had to hand someone a cheat sheet for getting productive on OpenShift in a 
    not just the resource you edited.
 ```
 
-The theme across all of them: **operators own their scope, and you work with them, not through them**. Once that clicks, OpenShift stops being "Kubernetes with a weird web console" and starts being the thing it's actually designed to be — a platform where the expensive decisions are already made.
+The theme across all of them: **operators own their scope, and you work with them, not through them**. Once that clicks, OpenShift stops being "Kubernetes with a weird web console" and starts being the thing it's actually designed to be: a platform where the expensive decisions are already made.
 
 Know what you are doing and have fun!
 

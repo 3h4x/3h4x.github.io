@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Ansible for a single server — overkill or exactly right?"
+title: "Ansible for a single server: overkill or exactly right?"
 categories: tech
 tags: [ansible, devtools, deployment, infrastructure as code]
 comments: True
@@ -10,11 +10,11 @@ When I first set up my VPS, I configured everything by hand. SSH'd in, ran comma
 
 <!-- readmore -->
 
-Yes — Ansible for one server. Here's why it's not overkill.
+Yes, Ansible for one server. Here's why it's not overkill.
 
 ## What's wrong with bash scripts
 
-Nothing, for simple things. But configuration management bash scripts have a failure mode: they're usually not idempotent. Run them twice and something breaks. `useradd deploy` fails if the user already exists. `mkdir /var/www` errors if the directory is there. You end up sprinkling `|| true` everywhere, or writing `if ! id deploy; then useradd deploy; fi`, which is basically reimplementing what Ansible does — just worse.
+Nothing, for simple things. But configuration management bash scripts have a failure mode: they're usually not idempotent. Run them twice and something breaks. `useradd deploy` fails if the user already exists. `mkdir /var/www` errors if the directory is there. You end up sprinkling `|| true` everywhere, or writing `if ! id deploy; then useradd deploy; fi`, which is basically reimplementing what Ansible does, just worse.
 
 Bash scripts also don't compose well. You have a script to install nginx, a script to configure SSL, a script to set up your app. Dependencies between them are implicit and fragile. Ansible tasks are declarative: describe the desired state, and Ansible figures out what needs to change.
 
@@ -94,7 +94,7 @@ First thing I automate: creating the deploy user and locking down root access.
 ```
 {% endraw %}
 
-Run this once and your SSH config is locked down. Run it again — nothing changes because the user already exists, the key is already there, the sshd config already has those values. Idempotent by design.
+Run this once and your SSH config is locked down. Run it again: nothing changes because the user already exists, the key is already there, the sshd config already has those values. Idempotent by design.
 
 The `notify: restart sshd` + handlers pattern is clever: the restart only happens if those tasks actually changed something. If sshd_config was already correct, no unnecessary restart.
 
@@ -155,7 +155,7 @@ Managing nginx with Ansible means your config lives in version control. No more 
 ```
 {% endraw %}
 
-Templates use Jinja2 so you can inject variables — domain names, backend ports, whatever varies per environment. The template for a reverse proxy config:
+Templates use Jinja2 so you can inject variables: domain names, backend ports, whatever varies per environment. The template for a reverse proxy config:
 
 {% raw %}
 ```nginx
@@ -256,7 +256,7 @@ ansible-playbook -i inventory.ini site.yml
 # Just firewall changes
 ansible-playbook -i inventory.ini playbooks/firewall.yml
 
-# Dry run — shows what would change without changing it
+# Dry run: shows what would change without changing it
 ansible-playbook -i inventory.ini site.yml --check --diff
 
 # Only tasks tagged 'nginx'
@@ -267,7 +267,7 @@ The `--check --diff` combination is the killer feature. Before applying any chan
 
 ## When it IS overkill
 
-Honest answer: for truly trivial things. If you have one server and you're just running `apt update && apt upgrade` — a cron job is fine. If your "infrastructure" is a single static site on nginx with one config file that never changes — Ansible won't save you much.
+Honest answer: for truly trivial things. If you have one server and you're just running `apt update && apt upgrade`, a cron job is fine. If your "infrastructure" is a single static site on nginx with one config file that never changes, Ansible won't save you much.
 
 The break-even point for me was around the second or third non-trivial thing I needed to configure. User management + nginx + firewall + app services = Ansible pays for itself.
 
@@ -279,7 +279,7 @@ Ansible is slow. Connecting over SSH for every task adds up. A playbook with 30 
 
 The fix: `--tags` to run only the relevant section, and `--limit` to target specific hosts if you have more than one.
 
-Also: Ansible requires Python on the remote host. Usually it's there. Sometimes it's not. `raw` module lets you install it first if needed — but at that point you're writing your own bootstrapper, which is a bit turtles-all-the-way-down.
+Also: Ansible requires Python on the remote host. Usually it's there. Sometimes it's not. `raw` module lets you install it first if needed, but at that point you're writing your own bootstrapper, which is a bit turtles-all-the-way-down.
 
 Still worth it. Having your entire server configuration in a git repo, reviewable, diffable, and replayable, changes how you think about infrastructure. It's the difference between "I think the server is configured this way" and "I know exactly how the server is configured."
 

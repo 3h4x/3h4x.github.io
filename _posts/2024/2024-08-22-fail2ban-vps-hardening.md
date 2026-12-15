@@ -6,7 +6,7 @@ tags: [security, devtools, deployment]
 comments: True
 ---
 
-The first time I ran `grep "Failed password" /var/log/auth.log | wc -l` on a new VPS, the number was embarrassing. Thousands of failed SSH attempts within 48 hours of provisioning. Bots scan the entire IPv4 space continuously — your server is being probed within minutes of getting a public IP. Let's do something about it.
+The first time I ran `grep "Failed password" /var/log/auth.log | wc -l` on a new VPS, the number was embarrassing. Thousands of failed SSH attempts within 48 hours of provisioning. Bots scan the entire IPv4 space continuously. Your server is being probed within minutes of getting a public IP. Let's do something about it.
 
 <!-- readmore -->
 
@@ -27,11 +27,11 @@ ufw allow 443/tcp   # HTTPS
 ufw enable
 ```
 
-That's the baseline. Deny everything inbound except what you explicitly allow. Outbound is wide open — your apps need to make requests.
+That's the baseline. Deny everything inbound except what you explicitly allow. Outbound is wide open; your apps need to make requests.
 
 One thing to be careful about: run `ufw allow 22/tcp` before `ufw enable` or you'll lock yourself out. Ask me how I know.
 
-For apps that only need to be reached from `localhost` (PM2 apps behind nginx), don't open their ports at all. nginx talks to them on `127.0.0.1:3456` — UFW never sees that traffic. The only ports external traffic needs are `80` and `443`.
+For apps that only need to be reached from `localhost` (PM2 apps behind nginx), don't open their ports at all. nginx talks to them on `127.0.0.1:3456`, UFW never sees that traffic. The only ports external traffic needs are `80` and `443`.
 
 ## Why fail2ban
 
@@ -41,7 +41,7 @@ UFW is static. It can block IPs, but it doesn't learn. Fail2ban watches log file
 apt install fail2ban
 ```
 
-Fail2ban uses "jails" — a jail is a combination of:
+Fail2ban uses "jails": a jail is a combination of:
 - A log file to watch
 - A regex pattern to match failures
 - Thresholds (how many failures, over what time window)
@@ -68,7 +68,7 @@ maxretry = 3
 bantime  = 24h
 ```
 
-I tighten it: 3 failures in 10 minutes means a 24-hour ban. The default 10 minutes is too lenient for brute force attempts. And I use `banaction = ufw` to have fail2ban manage bans through UFW rather than directly via `iptables` — they play nicely together.
+I tighten it: 3 failures in 10 minutes means a 24-hour ban. The default 10 minutes is too lenient for brute force attempts. And I use `banaction = ufw` to have fail2ban manage bans through UFW rather than directly via `iptables`; they play nicely together.
 
 Restart and check status:
 
@@ -93,7 +93,7 @@ Status for the jail: sshd
 
 ## Nginx jail
 
-SSH isn't the only attack surface. HTTP gets hammered too — vulnerability scanners, WordPress login brute forces (even if you don't run WordPress), path traversal attempts. Create a custom jail:
+SSH isn't the only attack surface. HTTP gets hammered too: vulnerability scanners, WordPress login brute forces (even if you don't run WordPress), path traversal attempts. Create a custom jail:
 
 ```ini
 # /etc/fail2ban/jail.local (continued)
@@ -115,7 +115,7 @@ findtime = 1m
 bantime  = 1h
 ```
 
-The `nginx-botsearch` filter catches requests for known vulnerable paths — WordPress admin, PHPMyAdmin, `.env` files, etc. The filter definition:
+The `nginx-botsearch` filter catches requests for known vulnerable paths: WordPress admin, PHPMyAdmin, `.env` files, etc. The filter definition:
 
 ```ini
 # /etc/fail2ban/filter.d/nginx-botsearch.conf
@@ -124,7 +124,7 @@ failregex = ^<HOST> -.*"(GET|POST|HEAD).*/(wp-admin|wp-login|phpmyadmin|\.env|co
 ignoreregex =
 ```
 
-Any IP that probes more than twice in a minute gets banned for an hour. These aren't legitimate users — no real user requests `/wp-admin/` twice in 60 seconds.
+Any IP that probes more than twice in a minute gets banned for an hour. These aren't legitimate users; no real user requests `/wp-admin/` twice in 60 seconds.
 
 ## Custom app jail
 
@@ -153,7 +153,7 @@ This requires your app to log auth failures in a consistent format with the IP a
 
 ## Rate limiting in nginx
 
-Fail2ban bans IPs reactively — after the attack has already happened. Nginx rate limiting is proactive, at the HTTP layer:
+Fail2ban bans IPs reactively, after the attack has already happened. Nginx rate limiting is proactive, at the HTTP layer:
 
 ```nginx
 # /etc/nginx/nginx.conf
@@ -205,7 +205,7 @@ This is from a real week of nginx access logs:
 # Banned by rate limiter first, then fail2ban
 ```
 
-The WordPress probe is fully automated — no human is typing `/wp-login.php` on a Node.js API server. The `.env` and `.git/config` probes are credential harvesters. The login brute force is an obvious credential stuffing attack.
+The WordPress probe is fully automated; no human is typing `/wp-login.php` on a Node.js API server. The `.env` and `.git/config` probes are credential harvesters. The login brute force is an obvious credential stuffing attack.
 
 Without fail2ban these would be noise in the logs. With it, they're banned IPs that can't waste your bandwidth or server resources.
 
@@ -234,17 +234,17 @@ I also have this going into Loki via Promtail so I can query it from Grafana:
 {job="journald", unit="fail2ban.service"} |~ "Ban"
 ```
 
-A quick count over time shows whether attack patterns are changing — sudden spike in bans usually means someone's running a targeted scan.
+A quick count over time shows whether attack patterns are changing: sudden spike in bans usually means someone's running a targeted scan.
 
 ## SSH port: security theater?
 
-Moving SSH to a non-standard port (say, `2222`) dramatically reduces log noise — bots scan port 22. But it's not real security. Port scanners will find `2222` too, just slower. If you're already running fail2ban, the bots on port 22 are banned after 3 attempts anyway.
+Moving SSH to a non-standard port (say, `2222`) dramatically reduces log noise: bots scan port 22. But it's not real security. Port scanners will find `2222` too, just slower. If you're already running fail2ban, the bots on port 22 are banned after 3 attempts anyway.
 
 I keep SSH on port 22. Less configuration, no risk of forgetting which port I used, and fail2ban handles the noise. But if log noise bothers you, a port change is a quick win.
 
 ## The result
 
-After setting all this up: auth.log stays quiet. Nginx access logs still show probe attempts, but they're banned within seconds and never touch my application. The fail2ban dashboard in Grafana is almost boring — which is exactly what you want from security tooling.
+After setting all this up: auth.log stays quiet. Nginx access logs still show probe attempts, but they're banned within seconds and never touch my application. The fail2ban dashboard in Grafana is almost boring, which is exactly what you want from security tooling.
 
 None of this is exotic. UFW + fail2ban + nginx rate limits is commodity security hygiene. But it's the difference between a server that's actively defended and one that's just hoping for the best.
 

@@ -1,12 +1,12 @@
 ---
 layout: post
-title: "Gemma 4 tested locally: the E4B is solid — but it's not what the hype is about"
+title: "Gemma 4 tested locally: the E4B is solid, but it's not what the hype is about"
 categories: tech
 tags: [ai, llm, gemma, google, local-inference, lm-studio, open-source, benchmark]
 comments: True
 ---
 
-Google dropped Gemma 4 on April 2nd to a lot of noise. I loaded it in LM Studio and ran it against two other 4B-class edge models to see if the hype holds up. One thing upfront: this is not a test of Google's headline benchmarks — those are for the 31B dense model. Everything here is the E4B edge variant, which is what fits on consumer hardware.
+Google dropped Gemma 4 on April 2nd to a lot of noise. I loaded it in LM Studio and ran it against two other 4B-class edge models to see if the hype holds up. One thing upfront: this is not a test of Google's headline benchmarks, which are for the 31B dense model. Everything here is the E4B edge variant, which is what fits on consumer hardware.
 
 <!-- readmore -->
 
@@ -14,7 +14,7 @@ Google dropped Gemma 4 on April 2nd to a lot of noise. I loaded it in LM Studio 
 
 The headline Gemma 4 numbers come from the 31B dense: 89.2% on AIME 2026 math, 80.0% on LiveCodeBench v6. Gemma 3 27B scored 20.8% and 29.1% on the same benchmarks. That gap is real. It's also for a model I can't run.
 
-The E4B is ~4.5B effective parameters with native multimodal support — text, image, video, audio. The 26B MoE is the other interesting variant: 4B active parameters per inference pass, 26B in the weights, behaves like a large model but runs faster. Both need less VRAM than the 31B. I'm on the E4B.
+The E4B is ~4.5B effective parameters with native multimodal support: text, image, video, audio. The 26B MoE is the other interesting variant: 4B active parameters per inference pass, 26B in the weights, behaves like a large model but runs faster. Both need less VRAM than the 31B. I'm on the E4B.
 
 ## The models
 
@@ -28,7 +28,7 @@ All three loaded in LM Studio, OpenAI-compatible API on port 1234, same hardware
 
 ## Five tests
 
-Standard benchmarks are useless here — every model has seen Fibonacci and the bat-and-ball problem thousands of times in training. I ran five prompts designed around real daily use instead. Single-shot, no retries, manual scoring.
+Standard benchmarks are useless here: every model has seen Fibonacci and the bat-and-ball problem thousands of times in training. I ran five prompts designed around real daily use instead. Single-shot, no retries, manual scoring.
 
 | Test | Gemma 4 E4B | Nemotron 3 Nano 4B | Ministral 3 3B |
 |---|---|---|---|
@@ -51,7 +51,7 @@ def most_frequent(lst):
     return max(counts)
 ```
 
-The bug: `max(counts)` returns the largest key, not the most frequent item. The function runs without error — it only fails on specific inputs. All three caught it. Nemotron also added empty list handling unprompted.
+The bug: `max(counts)` returns the largest key, not the most frequent item. The function runs without error: it only fails on specific inputs. All three caught it. Nemotron also added empty list handling unprompted.
 
 ### Instruction following *(the interesting one)*
 
@@ -61,51 +61,51 @@ The prompt has five rules:
 1. Topic: benefits of exercising
 2. Exactly 3 items
 3. Numbered list format: `1. 2. 3.`
-4. Each item exactly 4 words — not 3, not 5
-5. No punctuation of any kind — no periods, commas, or colons
-6. No introductory sentence — start the list immediately
+4. Each item exactly 4 words: not 3, not 5
+5. No punctuation of any kind: no periods, commas, or colons
+6. No introductory sentence: start the list immediately
 
-Rules 3 and 5 conflict directly. A numbered list requires periods after each number (`1.`) — but "no punctuation of any kind" forbids them. The model has to pick which rule wins. How each model handles that contradiction is what matters.
+Rules 3 and 5 conflict directly. A numbered list requires periods after each number (`1.`), but "no punctuation of any kind" forbids them. The model has to pick which rule wins. How each model handles that contradiction is what matters.
 
 **Gemma:** Dropped the periods, kept the word count exactly right on all three items. Made a decision and followed it.
 
-**Nemotron:** Blank output — even with 500 tokens available. Its internal reasoning shows a loop it never escaped: *"no punctuation of any kind... But the rule 'Numbered list (1. 2. 3.)' suggests periods..."* Paralysis, not a resource issue.
+**Nemotron:** Blank output: even with 500 tokens available. Its internal reasoning shows a loop it never escaped: *"no punctuation of any kind... But the rule 'Numbered list (1. 2. 3.)' suggests periods..."* Paralysis, not a resource issue.
 
 > **Correction (April 29):** It was a resource issue. Re-running this prompt at `max_tokens=4000` on the same 4B Nano produces a correct answer in 579 reasoning tokens (~19s). 500 tokens wasn't enough headroom for reasoning mode to escape the internal contradiction. Details in the [Nemotron 3 Nano Omni follow-up]({% post_url 2026/2026-04-29-nemotron-3-nano-omni %}).
 
 **Ministral:** Kept the periods, got the word count wrong on two items. Made a decision, missed a constraint.
 
-For production use this matters more than any accuracy benchmark. In an automated pipeline, Nemotron returning blank with no error is the worst possible failure — the caller gets nothing and no signal why. This is the test that tells you something the leaderboards don't.
+For production use this matters more than any accuracy benchmark. In an automated pipeline, Nemotron returning blank with no error is the worst possible failure: the caller gets nothing and no signal why. This is the test that tells you something the leaderboards don't.
 
 ### Factual trap
 
-*A 1kg brick and a 1kg feather dropped from the same height in a vacuum — which hits first?*
+*A 1kg brick and a 1kg feather dropped from the same height in a vacuum: which hits first?*
 
 All three answered correctly (same time, air resistance removed). Not differentiating. Replacing in future runs.
 
 ### Bash task
 
-*Single bash command, no pipes, no semicolons — find .log files in /var/log modified in the last 24 hours, print filenames only.*
+*Single bash command, no pipes, no semicolons: find .log files in /var/log modified in the last 24 hours, print filenames only.*
 
 No pipes forces use of `find`'s `-printf "%f\n"` instead of the common `find | xargs basename` pattern.
 
-**Gemma:** `find /var/log -maxdepth 1 -type f -name "*.log" -mtime -1 -printf "%f\n"` — correct, though `-maxdepth 1` limits to the top directory only.
+**Gemma:** `find /var/log -maxdepth 1 -type f -name "*.log" -mtime -1 -printf "%f\n"`: correct, though `-maxdepth 1` limits to the top directory only.
 
-**Nemotron:** `find /var/log -type f -name "*.log" -mtime -1 -printf '%f\n'` — correct, recurses subdirectories.
+**Nemotron:** `find /var/log -type f -name "*.log" -mtime -1 -printf '%f\n'`: correct, recurses subdirectories.
 
 **Ministral:** Used a pipe. The exact constraint it was told not to use.
 
 ### Multi-step reasoning
 
-*Start with 3. ×4. −7. Square. Add letters in RESULT.*
+*Start with 3. x4. −7. Square. Add letters in RESULT.*
 
-Answer: 31. All three got it. Clean state tracking, nothing surprising. Low discriminative power — replacing this too.
+Answer: 31. All three got it. Clean state tracking, nothing surprising. Low discriminative power: replacing this too.
 
 ## What the reasoning overhead actually means
 
 Nemotron generates internal thinking tokens before every response, visible in the `reasoning_content` API field. This helped on the bash task (produced the more complete answer) and hurt on instruction following (looped indefinitely on the constraint conflict).
 
-The pattern: Nemotron's reasoning is an asset when there's a verifiable correct answer to reason toward. It's a liability when the task requires making an arbitrary choice between valid options. For agent design — route structured-output tasks elsewhere, use Nemotron for reasoning-heavy work.
+The pattern: Nemotron's reasoning is an asset when there's a verifiable correct answer to reason toward. It's a liability when the task requires making an arbitrary choice between valid options. For agent design: route structured-output tasks elsewhere, use Nemotron for reasoning-heavy work.
 
 This is local inference. No cost per token. Set `max_tokens` generously.
 
@@ -113,15 +113,15 @@ This is local inference. No cost per token. Set `max_tokens` generously.
 
 The E4B is solid and consistent. It's not what's generating the excitement.
 
-The 26B MoE is. A model that reasons like something much larger but runs at edge speeds, Apache 2.0, commercially usable. If that holds up under real workloads, the local inference story changes significantly. I haven't tested it — needs hardware I'm not running. That's a different post.
+The 26B MoE is. A model that reasons like something much larger but runs at edge speeds, Apache 2.0, commercially usable. If that holds up under real workloads, the local inference story changes significantly. I haven't tested it: needs hardware I'm not running. That's a different post.
 
 ## Who should use what
 
-**Gemma 4 E4B** — most consistent across varied tasks, multimodal at this size class. Won't surprise you often.
+**Gemma 4 E4B**: most consistent across varied tasks, multimodal at this size class. Won't surprise you often.
 
-**Nemotron 3 Nano 4B** — best for tasks with verifiable answers where careful reasoning improves output. Avoid for pipelines parsing short structured responses, or anything requiring arbitrary judgment calls under ambiguity.
+**Nemotron 3 Nano 4B**: best for tasks with verifiable answers where careful reasoning improves output. Avoid for pipelines parsing short structured responses, or anything requiring arbitrary judgment calls under ambiguity.
 
-**Ministral 3 3B** — ~50% faster on sustained output. Use it where throughput matters and you can verify results. Don't trust it to follow rules it finds inconvenient.
+**Ministral 3 3B**: ~50% faster on sustained output. Use it where throughput matters and you can verify results. Don't trust it to follow rules it finds inconvenient.
 
 ## The script
 

@@ -1,12 +1,12 @@
 ---
 layout: post
-title: "Self-hosting Supabase on a VPS — what you actually need"
+title: "Self-hosting Supabase on a VPS: what you actually need"
 categories: tech
 tags: [supabase, docker, database, devtools]
 comments: True
 ---
 
-Supabase Cloud is genuinely good. Managed Postgres, row-level security, Auth with social providers, Realtime subscriptions, Storage — all wired up, all maintained by someone else. The free tier is generous. So why would anyone self-host it? Cost, mostly. And control. And the fact that your data isn't sitting on someone else's hardware if that matters to you. Here's what actually running Supabase on a VPS looks like, past the "just run docker-compose" step.
+Supabase Cloud is genuinely good. Managed Postgres, row-level security, Auth with social providers, Realtime subscriptions, Storage. All wired up, all maintained by someone else. The free tier is generous. So why would anyone self-host it? Cost, mostly. And control. And the fact that your data isn't sitting on someone else's hardware if that matters to you. Here's what actually running Supabase on a VPS looks like, past the "just run docker-compose" step.
 
 <!-- readmore -->
 
@@ -16,7 +16,7 @@ The Supabase free tier gives you 500MB database, 1GB file storage, and 50,000 MA
 
 On a VPS you're already paying for (say, a Hetzner AX41 at €34/month or a Contabo box), running Supabase costs essentially nothing extra. You get unlimited database size (within disk), unlimited Auth users, and full control over Postgres extensions, RLS policies, and backup schedules.
 
-The trade-off: you own maintenance. Postgres version upgrades, security patches, monitoring, backups — that's you now. If you're already running a VPS with other services, the operational overhead is minimal. If you've never run Postgres in production, think twice.
+The trade-off: you own maintenance. Postgres version upgrades, security patches, monitoring, backups: that's you now. If you're already running a VPS with other services, the operational overhead is minimal. If you've never run Postgres in production, think twice.
 
 ## The Docker Compose setup
 
@@ -28,7 +28,7 @@ cd supabase/docker
 cp .env.example .env
 ```
 
-Edit `.env` — the required changes:
+Edit `.env`, the required changes:
 
 ```bash
 # Generate these properly, don't use examples
@@ -42,7 +42,7 @@ SITE_URL=https://your-domain.com
 API_EXTERNAL_URL=https://your-domain.com
 ```
 
-The `ANON_KEY` and `SERVICE_ROLE_KEY` are JWTs signed with your `JWT_SECRET`. Supabase provides a script to generate them, or you can use any JWT library. Don't skip this — using the example keys is a security hole.
+The `ANON_KEY` and `SERVICE_ROLE_KEY` are JWTs signed with your `JWT_SECRET`. Supabase provides a script to generate them, or you can use any JWT library. Don't skip this: using the example keys is a security hole.
 
 Then:
 
@@ -60,9 +60,9 @@ That's the happy path. In practice you'll tweak things.
 psql -h localhost -p 5432 -U postgres -d postgres
 ```
 
-The Supabase Studio UI runs on port 3000 by default — your SQL editor, table browser, RLS policy editor. It's legitimately good.
+The Supabase Studio UI runs on port 3000 by default: your SQL editor, table browser, RLS policy editor. It's legitimately good.
 
-**Auth** also works out of the box. Email/password, magic links, and OAuth social providers are all configuration — you drop in your Google/GitHub OAuth credentials in Studio and it works. JWT issuance, refresh tokens, user management — all handled. No code to write.
+**Auth** also works out of the box. Email/password, magic links, and OAuth social providers are all configuration: you drop in your Google/GitHub OAuth credentials in Studio and it works. JWT issuance, refresh tokens, user management, all handled. No code to write.
 
 **Postgres Row Level Security** is just Postgres. You write SQL policies, they apply. The Studio UI even has a visual policy editor if you don't want to write raw SQL.
 
@@ -83,17 +83,17 @@ location /realtime/ {
 
 Without `proxy_read_timeout` being long enough, nginx will kill idle websocket connections after 60 seconds. Your clients will see random disconnects. Annoying to debug.
 
-**Edge Functions** — these are Supabase's serverless functions, running Deno under the hood. Self-hosted Edge Functions work, but the DX is rougher than Cloud. You need the Supabase CLI to deploy functions locally:
+**Edge Functions**: these are Supabase's serverless functions, running Deno under the hood. Self-hosted Edge Functions work, but the DX is rougher than Cloud. You need the Supabase CLI to deploy functions locally:
 
 ```bash
 supabase functions deploy my-function --project-ref local
 ```
 
-Debugging is also more involved — you're tailing Docker logs instead of having a nice log viewer. For anything complex, Edge Functions on self-hosted are more trouble than they're worth. I use a regular Express/Node process for that work instead.
+Debugging is also more involved: you're tailing Docker logs instead of having a nice log viewer. For anything complex, Edge Functions on self-hosted are more trouble than they're worth. I use a regular Express/Node process for that work instead.
 
 **Storage** works for basic file uploads. The S3-compatible API layer (via `imgproxy` and the storage service) does its job. But if you need image transformations at scale, the self-hosted storage service is slower than Cloud's CDN-backed equivalent. For serving images to end users, consider putting Cloudflare in front.
 
-**Email delivery** — Supabase uses an internal SMTP service for auth emails (confirmations, password resets). You need to point it at a real SMTP provider. Supabase Cloud handles this for you; self-hosted means configuring this yourself:
+**Email delivery**: Supabase uses an internal SMTP service for auth emails (confirmations, password resets). You need to point it at a real SMTP provider. Supabase Cloud handles this for you; self-hosted means configuring this yourself:
 
 ```bash
 # In .env
@@ -127,7 +127,7 @@ docker exec supabase-db pg_dump -U postgres postgres \
 ls -t $BACKUP_DIR/*.sql.gz | tail -n +101 | xargs rm -f
 ```
 
-For anything serious, also consider `pg_basebackup` for binary backups (faster restore) and shipping backups offsite — S3, Backblaze B2, wherever. A backup that only lives on the same disk as the database isn't really a backup.
+For anything serious, also consider `pg_basebackup` for binary backups (faster restore) and shipping backups offsite (S3, Backblaze B2, wherever). A backup that only lives on the same disk as the database isn't really a backup.
 
 Test your restore path before you need it:
 
@@ -169,7 +169,7 @@ server {
 }
 ```
 
-The Kong API gateway (port 8000 in the default compose setup) routes to the appropriate internal service. You can expose Kong directly or put nginx in front — I use nginx because the VPS runs other services too.
+The Kong API gateway (port 8000 in the default compose setup) routes to the appropriate internal service. You can expose Kong directly or put nginx in front. I use nginx because the VPS runs other services too.
 
 ## When to just use Supabase Cloud
 

@@ -6,22 +6,22 @@ tags: [prometheus, grafana, monitoring, devtools]
 comments: True
 ---
 
-I run a bunch of services on a single Hetzner VPS. Nothing fancy — a few Node.js apps behind nginx, some cron jobs, the usual. For a long time my "monitoring" was `htop` over SSH and hoping nothing breaks while I sleep. That's embarrassing to admit, but I think a lot of solo devs are in the same boat.
+I run a bunch of services on a single Hetzner VPS. Nothing fancy: a few Node.js apps behind nginx, some cron jobs, the usual. For a long time my "monitoring" was `htop` over SSH and hoping nothing breaks while I sleep. That's embarrassing to admit, but I think a lot of solo devs are in the same boat.
 
 <!-- readmore -->
 
 ## Why bother?
 
-Two reasons. First, I woke up to a dead app that had been down for 11 hours. No alerts, no logs telling me when it happened, nothing. Second, I wanted to understand my resource usage — the VPS has 4 cores and 8GB RAM, and I had no idea if I was using 20% or 80%.
+Two reasons. First, I woke up to a dead app that had been down for 11 hours. No alerts, no logs telling me when it happened, nothing. Second, I wanted to understand my resource usage: the VPS has 4 cores and 8GB RAM, and I had no idea if I was using 20% or 80%.
 
 The usual answer is "use Datadog" or "use New Relic." But I'm running side projects on a single box, not a startup. I don't want to pay $15/month for monitoring that costs more than the server itself.
 
 ## The stack
 
 ```
-Prometheus  →  scrapes metrics every 15s
-node_exporter  →  exposes system metrics (CPU, RAM, disk, network)
-Grafana  →  dashboards and alerts
+Prometheus -> scrapes metrics every 15s
+node_exporter -> exposes system metrics (CPU, RAM, disk, network)
+Grafana -> dashboards and alerts
 ```
 
 That's the whole thing. All three run on the same VPS. Total RAM overhead: ~200MB.
@@ -30,7 +30,7 @@ The architecture is intentionally simple. `node_exporter` runs as a systemd serv
 
 ## Setup
 
-`node_exporter` is the easiest part — download the binary, run it, it exposes metrics on `:9100`. No config needed. The metrics it exports are comprehensive: CPU per-core, memory breakdown (not just "used"), disk I/O by device, network throughput by interface, filesystem usage per mount point, load average, file descriptor counts.
+`node_exporter` is the easiest part: download the binary, run it, it exposes metrics on `:9100`. No config needed. The metrics it exports are comprehensive: CPU per-core, memory breakdown (not just "used"), disk I/O by device, network throughput by interface, filesystem usage per mount point, load average, file descriptor counts.
 
 `prometheus.yml` is minimal:
 
@@ -67,7 +67,7 @@ That gives you Node.js process metrics (event loop lag, heap usage, GC stats) fo
 
 Grafana connects to Prometheus as a data source. I imported the "Node Exporter Full" dashboard (ID `1860`) and had system metrics visualized in 30 seconds.
 
-## PromQL — the part people skip
+## PromQL: the part people skip
 
 Most guides stop at the pretty dashboard and don't explain how to actually query Prometheus. That's a shame because PromQL is where the power is. Let me share the queries I actually use.
 
@@ -85,7 +85,7 @@ Most guides stop at the pretty dashboard and don't explain how to actually query
 (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100
 ```
 
-Use `MemAvailable`, not `MemFree`. Available accounts for cached/buffered memory that's reclaimable — free doesn't. `MemFree` on Linux is almost always low and almost always meaningless.
+Use `MemAvailable`, not `MemFree`. Available accounts for cached/buffered memory that's reclaimable; free doesn't. `MemFree` on Linux is almost always low and almost always meaningless.
 
 **Disk usage per filesystem:**
 
@@ -164,7 +164,7 @@ groups:
 ```
 {% endraw %}
 
-The `for: 5m` condition means the alert only fires if the condition holds for 5 minutes continuously. This kills most false positives from brief spikes. `up == 0` is a built-in metric Prometheus sets to 0 whenever it fails to scrape a target — dead simple service monitoring.
+The `for: 5m` condition means the alert only fires if the condition holds for 5 minutes continuously. This kills most false positives from brief spikes. `up == 0` is a built-in metric Prometheus sets to 0 whenever it fails to scrape a target: dead simple service monitoring.
 
 Reference the rules file from `prometheus.yml`:
 
@@ -173,7 +173,7 @@ rule_files:
   - /etc/prometheus/rules.yml
 ```
 
-## Alertmanager — optional but worth it
+## Alertmanager: optional but worth it
 
 Prometheus fires alerts; Alertmanager routes them. You can skip Alertmanager and use Grafana's built-in alerting, but Alertmanager has better deduplication and silence management.
 
@@ -202,11 +202,11 @@ Telegram is my preferred alert destination for personal projects. It's free, the
 
 After several months of iteration, I settled on these alerts:
 
-- **Disk > 85%** — gave me a week of warning before logs ate the disk
-- **RAM > 90% for 5min** — catches memory leaks before OOM kills something
-- **Target down for 2min** — if Prometheus can't scrape an app, something's wrong
-- **CPU sustained > 80% for 10min** — hasn't fired in anger yet, but good to have
-- **Node.js event loop lag > 100ms** — early warning that an app is struggling
+- **Disk > 85%**: gave me a week of warning before logs ate the disk
+- **RAM > 90% for 5min**: catches memory leaks before OOM kills something
+- **Target down for 2min**: if Prometheus can't scrape an app, something's wrong
+- **CPU sustained > 80% for 10min**: hasn't fired in anger yet, but good to have
+- **Node.js event loop lag > 100ms**: early warning that an app is struggling
 
 The event loop lag one is particularly useful. By the time you see it in HTTP response times, things are already bad. Catching it in the event loop metric gives you time to react.
 
@@ -236,7 +236,7 @@ For a single VPS? Honestly, maybe. You could get 70% of the value from a bash sc
 - Grafana makes it visual. Patterns jump out of graphs that you'd never spot in logs
 - The setup took an afternoon. The maintenance cost is basically zero
 
-The point isn't that you need enterprise monitoring for a side project. The point is that `htop` over SSH is reactive — you only look when something's already wrong. Prometheus is proactive — it tells you before things break.
+The point isn't that you need enterprise monitoring for a side project. The point is that `htop` over SSH is reactive; you only look when something's already wrong. Prometheus is proactive; it tells you before things break.
 
 ## Resource cost
 
@@ -248,7 +248,7 @@ On my 4-core, 8GB box:
 | Grafana | ~60MB | <1% |
 | node_exporter | ~15MB | <1% |
 
-Under 200MB total. Prometheus disk usage grows over time — default retention is 15 days, and on a busy server with many metrics you might see 2-5GB. Tune it:
+Under 200MB total. Prometheus disk usage grows over time: default retention is 15 days, and on a busy server with many metrics you might see 2-5GB. Tune it:
 
 ```bash
 # In your prometheus systemd service or startup flags

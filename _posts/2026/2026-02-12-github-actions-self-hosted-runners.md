@@ -1,18 +1,18 @@
 ---
 layout: post
-title: "Self-hosted GitHub Actions runners — setup, gotchas, and when it's worth it"
+title: "Self-hosted GitHub Actions runners: setup, gotchas, and when it's worth it"
 categories: tech
 tags: [github-actions, cicd, devtools, deployment]
 comments: True
 ---
 
-GitHub-hosted runners are convenient until you look at the bill, or until you need something they don't offer — a specific OS version, access to internal services, a macOS runner for iOS builds. Self-hosted runners solve all of that at the cost of running your own infrastructure. I've got both Linux (on a VPS) and macOS runners running now, and the setup is simpler than I expected. The gotchas, less so.
+GitHub-hosted runners are convenient until you look at the bill, or until you need something they don't offer, such as a specific OS version, access to internal services, or a macOS runner for iOS builds. Self-hosted runners solve all of that at the cost of running your own infrastructure. I've got both Linux (on a VPS) and macOS runners running now, and the setup is simpler than I expected. The gotchas, less so.
 
 <!-- readmore -->
 
 ## How it works
 
-GitHub Actions' runner binary registers with GitHub, polls for jobs, executes them, and sends results back. It's a pull model — your runner contacts GitHub, not the other way around. This means no firewall rules for inbound connections, which is nice.
+GitHub Actions' runner binary registers with GitHub, polls for jobs, executes them, and sends results back. It's a pull model: your runner contacts GitHub, not the other way around. This means no firewall rules for inbound connections, which is nice.
 
 The runner binary is open-source (`actions/runner`). You download it, configure it, run it as a service, and GitHub sees a new runner in your repo or org settings.
 
@@ -38,7 +38,7 @@ tar xzf actions-runner-linux-x64.tar.gz
   --unattended
 ```
 
-Get the `RUNNER_TOKEN` from your repo settings: Settings → Actions → Runners → New self-hosted runner. The token expires after an hour, so configure immediately after generating it.
+Get the `RUNNER_TOKEN` from your repo settings: Settings > Actions > Runners > New self-hosted runner. The token expires after an hour, so configure immediately after generating it.
 
 Then install as a system service:
 
@@ -52,7 +52,7 @@ The service runs as the current user by default. If you want it to run as a dedi
 
 ## Running multiple runners on one box
 
-One runner handles one job at a time. If your workflows trigger multiple parallel jobs, a single runner creates a bottleneck. The fix is simple — install multiple runners on the same machine, each in its own directory:
+One runner handles one job at a time. If your workflows trigger multiple parallel jobs, a single runner creates a bottleneck. The fix is simple: install multiple runners on the same machine, each in its own directory:
 
 ```bash
 for i in 1 2 3 4; do
@@ -75,7 +75,7 @@ done
 
 Be realistic about CPU/RAM. Each runner that's actively building uses real resources. On a 4-core VPS, 4 parallel runners doing light work (linting, unit tests) is fine. 4 runners doing Docker builds simultaneously will saturate your box. Size accordingly.
 
-## Labels — how to target your runners
+## Labels: how to target your runners
 
 Labels are how workflows route to specific runners. In your workflow:
 
@@ -87,16 +87,16 @@ jobs:
 
 This matches any runner with all three labels. You can be as specific or broad as you want. I use:
 
-- `linux` — any Linux runner
-- `vps` — specifically the VPS runners (vs macOS)
-- `x64` — architecture (important when you have mixed ARM/x86)
-- `docker` — runners with Docker installed and ready
+- `linux`: any Linux runner
+- `vps`: specifically the VPS runners (vs macOS)
+- `x64`: architecture (important when you have mixed ARM/x86)
+- `docker`: runners with Docker installed and ready
 
-In workflow files, `runs-on: self-hosted` matches any self-hosted runner. `runs-on: [self-hosted, linux]` is more specific. Use specific labels — if you later add runners with different capabilities, broad labels will route jobs to wrong runners.
+In workflow files, `runs-on: self-hosted` matches any self-hosted runner. `runs-on: [self-hosted, linux]` is more specific. Use specific labels. If you later add runners with different capabilities, broad labels will route jobs to wrong runners.
 
-## macOS runners — for iOS builds or macOS-specific tasks
+## macOS runners: for iOS builds or macOS-specific tasks
 
-GitHub-hosted macOS runners exist but they're expensive — 10x the per-minute rate of Linux runners. For a small team doing frequent iOS builds, the costs add up fast. A Mac Mini or Mac Studio in the office (or an M-series Mac you already have) makes a much better CI machine.
+GitHub-hosted macOS runners exist but they're expensive: 10x the per-minute rate of Linux runners. For a small team doing frequent iOS builds, the costs add up fast. A Mac Mini or Mac Studio in the office (or an M-series Mac you already have) makes a much better CI machine.
 
 Setup is identical to Linux:
 
@@ -121,26 +121,26 @@ For service mode on macOS, the runner installs a launchd plist:
 ./svc.sh start
 ```
 
-It runs as a launch daemon under your user. One thing to watch: macOS runners need the Xcode command-line tools and potentially a full Xcode install if you're doing iOS builds. Xcode installs can be 10-15GB and need accepting Apple's license agreement — do this manually before running jobs.
+It runs as a launch daemon under your user. One thing to watch: macOS runners need the Xcode command-line tools and potentially a full Xcode install if you're doing iOS builds. Xcode installs can be 10-15GB and need accepting Apple's license agreement, so do this manually before running jobs.
 
 ```bash
 xcode-select --install
 sudo xcodebuild -license accept
 ```
 
-Also: macOS runners don't run headless well if they need to launch a Simulator. You may need the machine logged in with an active desktop session, not just SSH. For CI, configure "automatic login" on the Mac and let it stay unlocked. Not ideal from a security standpoint, so treat this machine accordingly — dedicated CI hardware, not your personal machine.
+Also: macOS runners don't run headless well if they need to launch a Simulator. You may need the machine logged in with an active desktop session, not just SSH. For CI, configure "automatic login" on the Mac and let it stay unlocked. Not ideal from a security standpoint, so treat this machine accordingly: dedicated CI hardware, not your personal machine.
 
 ## Security considerations
 
 This is the big one. The GitHub docs say it clearly: **don't run self-hosted runners on public repositories**. If you do, anyone can open a PR and run arbitrary code on your machine. Even with some protection, a malicious PR can exfiltrate credentials, install malware, or use your runner for cryptomining.
 
-For private repos, the risk is lower — only people with repo access can trigger workflows. But still:
+For private repos, the risk is lower: only people with repo access can trigger workflows. But still:
 
 - Run runners under a dedicated, unprivileged user account
 - Don't give the runner user `sudo` access (or scope it tightly)
-- Keep secrets out of environment variables when possible — use GitHub's encrypted secrets instead
+- Keep secrets out of environment variables when possible; use GitHub's encrypted secrets instead
 - Set up job isolation: the `--work` directory gets cleaned between jobs, but any installed tools persist across runs. Consider Docker-based runners for stronger isolation
-- Regularly update the runner binary — security fixes ship regularly
+- Regularly update the runner binary, since security fixes ship regularly
 
 ```bash
 # Check runner version
@@ -157,7 +157,7 @@ sudo ./svc.sh start
 
 GitHub-hosted runners (public/free tier):
 - Linux: free for public repos, 2,000 min/month for private repos
-- macOS: 10x the Linux minute rate — 2,000 minutes becomes effectively 200 macOS minutes
+- macOS: 10x the Linux minute rate, so 2,000 minutes becomes effectively 200 macOS minutes
 - Beyond that: $0.008/min Linux, $0.08/min macOS, $0.16/min Windows
 
 Self-hosted runners cost what your infrastructure costs. If you're on a €34/month Hetzner box that's already running other services, adding 4 runners costs roughly nothing extra in hardware. The break-even against GitHub-hosted for just Linux minutes is a few hundred pipeline minutes per month. macOS is even faster ROI given the 10x per-minute cost.
@@ -202,7 +202,7 @@ Self-hosted runners pay off when:
 Stick with GitHub-hosted when:
 - Your CI usage is light or infrequent
 - You don't want the operational overhead
-- You run public repositories (security — don't do self-hosted on public repos)
+- You run public repositories (security: don't do self-hosted on public repos)
 - Your workflows are simple and the free tier covers it
 
 The setup genuinely takes an afternoon. The maintenance is low once it's running. For any team with regular CI usage and an existing VPS, it's an easy call.

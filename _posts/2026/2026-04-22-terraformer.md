@@ -1,12 +1,12 @@
 ---
 layout: post
-title: "terraformer is archived — what now"
+title: "terraformer is archived: what now"
 categories: tech
 tags: [terraform, infrastructure, devops, aws, gcp, iac]
 comments: True
 ---
 
-[Terraformer](https://github.com/GoogleCloudPlatform/terraformer) — the tool that reverse-engineered your existing cloud infrastructure into Terraform HCL — was archived in March 2026. Read-only, no new releases, no maintainer. If you've been using it for bulk imports of existing AWS or GCP accounts, you need a plan.
+[Terraformer](https://github.com/GoogleCloudPlatform/terraformer), the tool that reverse-engineered your existing cloud infrastructure into Terraform HCL, was archived in March 2026. Read-only, no new releases, no maintainer. If you've been using it for bulk imports of existing AWS or GCP accounts, you need a plan.
 
 <!-- readmore -->
 
@@ -14,7 +14,7 @@ comments: True
 
 The problem it solved: you inherited a cloud account full of manually-clicked resources. `terraform import` requires one resource at a time and you still have to write the HCL schema by hand first. With 200 security groups and 50 VPCs that's not a workflow, it's a punishment.
 
-Terraformer flipped this. Point it at your account, it calls the provider APIs, generates `.tf` files and a `terraform.tfstate` for everything it finds. Not clean output, not production-ready — but a starting point you can actually `terraform plan` against. For bulk migrations it was the fastest thing available.
+Terraformer flipped this. Point it at your account, it calls the provider APIs, generates `.tf` files and a `terraform.tfstate` for everything it finds. Not clean output, not production-ready, but a starting point you can actually `terraform plan` against. For bulk migrations it was the fastest thing available.
 
 ```bash
 aws-vault exec my-profile -- terraformer import aws \
@@ -29,7 +29,7 @@ That workflow still works today. The tool still runs. But you're on a clock.
 
 ## What breaks and when
 
-**Provider version pinning — already biting people.** Terraformer bakes a provider version into each generated `provider.tf`. The last release shipped with AWS provider ~4.x expectations. AWS provider 5.x dropped and renamed attributes. Running `terraform plan` on old terraformer output against a current provider gives you:
+**Provider version pinning: already biting people.** Terraformer bakes a provider version into each generated `provider.tf`. The last release shipped with AWS provider ~4.x expectations. AWS provider 5.x dropped and renamed attributes. Running `terraform plan` on old terraformer output against a current provider gives you:
 
 ```
 Error: Invalid version constraint
@@ -40,13 +40,13 @@ Error: Invalid version constraint
 An argument named "enable_classiclink" is not expected here.
 ```
 
-Fix: edit the generated `provider.tf`, bump the version constraint, delete the dead attributes. One-time cleanup, not fatal — but it's manual work with no upstream fix coming.
+Fix: edit the generated `provider.tf`, bump the version constraint, delete the dead attributes. One-time cleanup, not fatal, but it's manual work with no upstream fix coming.
 
 **New resource types are frozen.** Terraformer has a hardcoded list of supported resource types per provider. Anything AWS, GCP, or Azure shipped after March 2026 doesn't exist in Terraformer's world. If you need to import `aws_verifiedaccess_instance` or `aws_bedrockagent_agent` or whatever landed in the last six provider releases, you're doing it by hand.
 
-**State format divergence — the slow-burn problem.** Terraformer shells out to the provider binary and manipulates state files directly. If the Terraform or OpenTofu state format changes in a future release, Terraformer might produce state files that look fine but behave wrong. This is the failure mode that won't announce itself with a clean error message.
+**State format divergence: the slow-burn problem.** Terraformer shells out to the provider binary and manipulates state files directly. If the Terraform or OpenTofu state format changes in a future release, Terraformer might produce state files that look fine but behave wrong. This is the failure mode that won't announce itself with a clean error message.
 
-The short version: for a one-shot migration you ran last year — you're probably fine, clean up the provider pins and move on. For anything you're still running as part of a pipeline — stop, you're accumulating risk.
+The short version: for a one-shot migration you ran last year, you're probably fine. Clean up the provider pins and move on. For anything you're still running as part of a pipeline, stop; you're accumulating risk.
 
 ## What to use instead
 
@@ -68,7 +68,7 @@ import {
 
 resource "aws_vpc" "imported" {
   for_each = toset(local.vpc_ids)
-  # intentionally empty — terraform fills this in
+  # intentionally empty, terraform fills this in
 }
 ```
 
@@ -76,7 +76,7 @@ resource "aws_vpc" "imported" {
 terraform plan -generate-config-out=generated.tf
 ```
 
-`-generate-config-out` is the key flag. Terraform writes the full resource configuration to `generated.tf` based on what it reads from AWS. Review it, clean it up, then `terraform apply` to pull the resource into state. The output is cleaner than Terraformer's because it's generated by the same provider that will manage the resource — no version drift, no deprecated attributes.
+`-generate-config-out` is the key flag. Terraform writes the full resource configuration to `generated.tf` based on what it reads from AWS. Review it, clean it up, then `terraform apply` to pull the resource into state. The output is cleaner than Terraformer's because it's generated by the same provider that will manage the resource, so no version drift, no deprecated attributes.
 
 **The catch:** you need the resource IDs upfront. Terraformer discovered them for you by calling `ListVpcs`, `DescribeInstances`, etc. With native import blocks you're doing that discovery yourself:
 
@@ -89,7 +89,7 @@ aws ec2 describe-vpcs \
 
 More steps, but it's just AWS CLI piped into HCL. Write a small script per resource type once, reuse it. No abandoned third-party dependency in your critical path.
 
-**OpenTofu** has the same import block feature and is under active development via the Linux Foundation. If you moved off Terraform after the BSL licensing change, it works identically — same syntax, same `-generate-config-out` flag.
+**OpenTofu** has the same import block feature and is under active development via the Linux Foundation. If you moved off Terraform after the BSL licensing change, it works identically: same syntax, same `-generate-config-out` flag.
 
 **Script your own discovery layer.** Some teams skip third-party tooling entirely and write a small script that calls the AWS API, emits import blocks, and feeds them to `terraform plan -generate-config-out`. Ugly to write once, completely under your control forever:
 
@@ -114,7 +114,7 @@ If you have existing state files generated by Terraformer that you're still mana
 3. For new imports going forward, use native import blocks. Stop reaching for the Terraformer binary.
 4. Gradually replace the generated `tfer--` resource names with `terraform state mv` as you touch each module. Don't try to do it all at once.
 
-You don't need to migrate everything overnight. Terraformer-generated state is just state — Terraform doesn't know or care how it got there. The urgency is about new imports and provider compatibility, not the existing state files.
+You don't need to migrate everything overnight. Terraformer-generated state is just state; Terraform doesn't know or care how it got there. The urgency is about new imports and provider compatibility, not the existing state files.
 
 ## tl;dr
 

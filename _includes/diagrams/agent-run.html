@@ -184,7 +184,7 @@
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       bars.forEach(function (b) { b.style.opacity = 1; });
       deny.classList.add('is-on'); pr.classList.add('is-on');
-      provider.textContent = 'Claude Code, Codex, …';
+      provider.textContent = 'Claude Code, Codex, ...';
       status.textContent = 'Only the trusted steps hold a git token. The model in the middle reaches nothing but the model API and the package cache, and asks for a pull request through its outbox.';
       return;
     }

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Deploying with PM2 — why I stopped using Docker for Node.js apps"
+title: "Deploying with PM2: why I stopped using Docker for Node.js apps"
 categories: tech
 tags: [pm2, docker, devtools, deployment]
 comments: True
@@ -21,7 +21,7 @@ Each app had a `Dockerfile`, a `docker-compose.yml`, and a deploy script that wo
 
 This worked. But every deployment involved downloading base images, rebuilding layers, and the inevitable "why is `node_modules` 800MB in the container." My deploy times were 2-3 minutes for apps that take 10 seconds to start natively.
 
-And then there's the networking. Docker's bridge network, port mapping, container DNS — all problems that don't exist when your app just binds to `localhost:3456`.
+And then there's the networking. Docker's bridge network, port mapping, container DNS: all problems that don't exist when your app just binds to `localhost:3456`.
 
 The one that really got me was logs. `docker logs -f myapp` is fine until you have 4 containers and need to correlate events across them. You end up either setting up a centralized log driver (another moving part) or doing the `ssh` + `docker exec` dance. Compare that to `pm2 logs` which shows everything in one stream.
 
@@ -36,7 +36,7 @@ That's the deployment. But PM2 is more than a process runner:
 
 **Crash recovery.** App throws an unhandled exception at 3am? PM2 restarts it. Automatically. With exponential backoff so a boot loop doesn't eat your CPU. You can tune `max_restarts` and `restart_delay` if you need tighter control.
 
-**Zero-downtime restarts.** `pm2 reload my-app` starts a new instance, waits for it to be ready, then kills the old one. No dropped requests. This uses the cluster module under the hood — same technique NGINX uses. For anything serving real traffic, this is the feature that matters.
+**Zero-downtime restarts.** `pm2 reload my-app` starts a new instance, waits for it to be ready, then kills the old one. No dropped requests. This uses the cluster module under the hood. Same technique NGINX uses. For anything serving real traffic, this is the feature that matters.
 
 **Log management.** `pm2 logs my-app` streams stdout/stderr. `pm2 logrotate` keeps them from eating your disk. Logs go to `~/.pm2/logs/` by default, which makes Promtail scraping trivial.
 
@@ -71,7 +71,7 @@ module.exports = {
 }
 ```
 
-`pm2 start ecosystem.config.js` and you're done. All apps, all config, one command. The `max_memory_restart` is particularly useful — if something starts leaking memory, PM2 kills and restarts it before your VPS starts swapping.
+`pm2 start ecosystem.config.js` and you're done. All apps, all config, one command. The `max_memory_restart` is particularly useful: if something starts leaking memory, PM2 kills and restarts it before your VPS starts swapping.
 
 ## My deploy script
 
@@ -91,7 +91,7 @@ ssh deploy@server "cd $APP_DIR && npm ci --production && pm2 reload ecosystem.co
 
 Total deploy time: ~8 seconds. Most of that is `npm ci`. The `--delete` flag on `rsync` ensures stale files don't linger after refactors. And because we're syncing `dist/` (already built locally), the server never needs to run a build.
 
-One refinement I added later — after `pm2 reload` completes, check that the app is actually up:
+One refinement I added later: after `pm2 reload` completes, check that the app is actually up:
 
 ```bash
 ssh deploy@server "pm2 show api | grep -q 'online' || (pm2 logs api --lines 50; exit 1)"
@@ -115,7 +115,7 @@ pm2 save
 
 ## Monitoring
 
-`pm2 monit` gives you a live dashboard — CPU, memory, restart count per process. Good for a quick sanity check. For anything more serious I have Prometheus + Grafana, and Promtail shipping PM2 logs to Loki.
+`pm2 monit` gives you a live dashboard: CPU, memory, restart count per process. Good for a quick sanity check. For anything more serious I have Prometheus + Grafana, and Promtail shipping PM2 logs to Loki.
 
 ```bash
 # Quick status

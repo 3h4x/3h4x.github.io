@@ -6,13 +6,13 @@ tags: [macos, security, bash, devtools]
 comments: True
 ---
 
-In the last post I teased this one — so here it is! `macosx-audit` is a single-file bash script that audits your Mac's security posture. No agents, no daemons, no root required for most checks. Just run it and see what's there.
+In the last post I teased this one, so here it is! `macosx-audit` is a single-file bash script that audits your Mac's security posture. No agents, no daemons, no root required for most checks. Just run it and see what's there.
 
 <!-- readmore -->
 
 ## Why?
 
-I got tired of not knowing. As a developer my Mac accumulates a lot of stuff over time — `brew` taps from random tutorials, VS Code extensions I installed once and forgot, LaunchAgents planted by apps that never asked permission. And then there are the nastier things: supply chain attacks, malicious npm globals, SSH keys that shouldn't be there.
+I got tired of not knowing. As a developer my Mac accumulates a lot of stuff over time: `brew` taps from random tutorials, VS Code extensions I installed once and forgot, LaunchAgents planted by apps that never asked permission. And then there are the nastier things: supply chain attacks, malicious npm globals, SSH keys that shouldn't be there.
 
 `rkhunter` exists for Linux. For macOS? Not much. So I wrote something.
 
@@ -31,19 +31,19 @@ That's it. Needs `bash 4+` because macOS ships with `bash 3` (thanks, GPLv3). In
 
 The script covers a lot of ground. Here's the rough breakdown:
 
-**System hardening** — SIP, Gatekeeper, FileVault, Firewall. The basics that should always be on.
+**System hardening**: SIP, Gatekeeper, FileVault, Firewall. The basics that should always be on.
 
-**Persistence** — LaunchAgents and LaunchDaemons with an allowlist. Anything not on the list gets flagged. `com.apple.*` entries are additionally validated to actually point to Apple system paths (a common spoofing trick). Also covers cron jobs, MDM profiles, login items, folder actions, privileged helpers, and XProtect staleness.
+**Persistence**: LaunchAgents and LaunchDaemons with an allowlist. Anything not on the list gets flagged. `com.apple.*` entries are additionally validated to actually point to Apple system paths (a common spoofing trick). Also covers cron jobs, MDM profiles, login items, folder actions, privileged helpers, and XProtect staleness.
 
-**Shell profiles** — scans `.zshrc`, `.bashrc`, `.zshenv`, `.zshrc.d/` etc. for reverse shells, `eval+curl` patterns, and base64 decode tricks.
+**Shell profiles**: scans `.zshrc`, `.bashrc`, `.zshenv`, `.zshrc.d/` etc. for reverse shells, `eval+curl` patterns, and base64 decode tricks.
 
-**Supply chain** — this is the one I'm most excited about. Flags recently installed VS Code extensions (<7 days), non-default `brew` taps, npm globals, pip user packages, and — my favorite — MCP server configs for Claude Desktop and Cursor. If you're using AI coding tools you probably have a bunch of MCP servers configured. Worth knowing what's there.
+**Supply chain**: this is the one I'm most excited about. Flags recently installed VS Code extensions (<7 days), non-default `brew` taps, npm globals, pip user packages, and (my favorite) MCP server configs for Claude Desktop and Cursor. If you're using AI coding tools you probably have a bunch of MCP servers configured. Worth knowing what's there.
 
-**Config abuse** — SSH config for `ProxyCommand` abuse (CVE-2025-61984), git hooks (global and per-repo), PATH entries that are world-writable or empty, DNS and proxy settings.
+**Config abuse**: SSH config for `ProxyCommand` abuse (CVE-2025-61984), git hooks (global and per-repo), PATH entries that are world-writable or empty, DNS and proxy settings.
 
-**Network** — listening ports, established connections (deduplicated), suspicious port detection (4444, 5555, 1337 — the classics).
+**Network**: listening ports, established connections (deduplicated), suspicious port detection (4444, 5555, 1337, the classics).
 
-**Deep checks** (run with `--root` or `sudo security-audit --all`) — TCC permissions, Background Task Manager dump, temp directory executables, DYLD injection, reverse shells with network sockets, DNS tunneling indicators, process spoofing detection, promiscuous network interfaces, recently modified system binaries, and more.
+**Deep checks** (run with `--root` or `sudo security-audit --all`): TCC permissions, Background Task Manager dump, temp directory executables, DYLD injection, reverse shells with network sockets, DNS tunneling indicators, process spoofing detection, promiscuous network interfaces, recently modified system binaries, and more.
 
 ## The output
 
@@ -104,27 +104,27 @@ security-audit --root                     # add root-requiring checks
 sudo security-audit --all                 # everything, including TCC/BTM
 ```
 
-Config file is optional — `~/.config/macosx-audit/config.yaml` with `key: true/false` to toggle individual checks. No config means all non-root checks run by default.
+Config file is optional: `~/.config/macosx-audit/config.yaml` with `key: true/false` to toggle individual checks. No config means all non-root checks run by default.
 
 ## What's under the hood
 
-Single bash file, for now. No dependencies beyond macOS builtins + bash 4+. Each check is a `check_<name>()` function. YAML config is parsed with grep/regex — no `yq` dependency. The whole thing is read-only, it never touches the system.
+Single bash file, for now. No dependencies beyond macOS builtins + bash 4+. Each check is a `check_<name>()` function. YAML config is parsed with grep/regex, no `yq` dependency. The whole thing is read-only, it never touches the system.
 
-The deep checks (round 2) are informed by actual macOS malware research: LightSpy, RustyAttr, ChillyHell, NightPaw, DigitStealer — each attacking a different phase. Detection is mapped to the attack lifecycle:
+The deep checks (round 2) are informed by actual macOS malware research: LightSpy, RustyAttr, ChillyHell, NightPaw, DigitStealer, each attacking a different phase. Detection is mapped to the attack lifecycle:
 
-- **Initial access** → browser extensions, sudoers tampering
-- **Persistence** → launchctl state, dylib injection
-- **Execution** → temp executables, hidden files
-- **C2** → reverse shells, DNS tunneling
-- **Defense evasion** → process spoofing, deleted-but-running binaries, promiscuous interfaces
+- **Initial access** -> browser extensions, sudoers tampering
+- **Persistence** -> launchctl state, dylib injection
+- **Execution** -> temp executables, hidden files
+- **C2** -> reverse shells, DNS tunneling
+- **Defense evasion** -> process spoofing, deleted-but-running binaries, promiscuous interfaces
 
-Is it comprehensive? No. A determined attacker with kernel-level access will evade it. But that's not the threat model. This is for catching the 80% of things that end up on a developer Mac through normal use — misconfigured tools, supply chain weirdness, forgotten agents, that one app that thought it was fine to install a LaunchDaemon without telling you.
+Is it comprehensive? No. A determined attacker with kernel-level access will evade it. But that's not the threat model. This is for catching the 80% of things that end up on a developer Mac through normal use: misconfigured tools, supply chain weirdness, forgotten agents, that one app that thought it was fine to install a LaunchDaemon without telling you.
 
 ## What I learned
 
-The LaunchAgent allowlisting was the trickiest part. macOS has hundreds of legit `com.apple.*` agents but malware loves to spoof that prefix. The script validates that any `com.apple.*` entry actually points to `/System/`, `/usr/`, or `/Library/Apple/` — not some random `node` binary in Homebrew. That check alone catches a real category of persistence abuse.
+The LaunchAgent allowlisting was the trickiest part. macOS has hundreds of legit `com.apple.*` agents but malware loves to spoof that prefix. The script validates that any `com.apple.*` entry actually points to `/System/`, `/usr/`, or `/Library/Apple/`, not some random `node` binary in Homebrew. That check alone catches a real category of persistence abuse.
 
-The supply chain section surprised me when I first ran it on my own machine. 15 VS Code extensions, five of which were updated in the last week. Two non-default brew taps I had to think about. And the deep checks caught processes running from deleted binaries — iTerm and Google Cloud CLI had updated but the old processes were still alive. None of it malicious, but all of it worth knowing about.
+The supply chain section surprised me when I first ran it on my own machine. 15 VS Code extensions, five of which were updated in the last week. Two non-default brew taps I had to think about. And the deep checks caught processes running from deleted binaries: iTerm and Google Cloud CLI had updated but the old processes were still alive. None of it malicious, but all of it worth knowing about.
 
 ## Go run it
 

@@ -24,7 +24,7 @@ Host myserver
 
 Now `ssh myserver` works. You probably already knew this. But there's a lot more.
 
-## ProxyJump — the right way to do bastion hosts
+## ProxyJump: the right way to do bastion hosts
 
 Before `ProxyJump` existed, people used `ProxyCommand` with `ssh -W %h:%p` or `nc`. It worked but it was ugly. `ProxyJump` is clean:
 
@@ -41,13 +41,13 @@ Host private-server
     IdentityFile ~/.ssh/id_ed25519
 ```
 
-Now `ssh private-server` automatically connects through the bastion. No typing. No remembering the internal IP. You can chain multiple hops too — `ProxyJump bastion1,bastion2` if your network is that layered.
+Now `ssh private-server` automatically connects through the bastion. No typing. No remembering the internal IP. You can chain multiple hops too: `ProxyJump bastion1,bastion2` if your network is that layered.
 
 This also works with `rsync`, `scp`, and anything else that goes over SSH. `rsync -avz private-server:/data/backups ./` works transparently through the jump host.
 
 The SSH agent is key here. Your private key needs to be available to authenticate both hops. Which brings me to the next point.
 
-## Agent forwarding — but carefully
+## Agent forwarding, but carefully
 
 `ForwardAgent yes` lets the remote server use your local SSH agent to authenticate to further servers. This is how you hop from bastion to private server without copying your private key to the bastion.
 
@@ -60,9 +60,9 @@ Host bastion
 
 But be careful. When you forward your agent, any process on the remote server with access to the agent socket can use your keys. If the bastion is compromised, your keys are compromised. The rule I follow: only forward the agent to machines you fully trust and control. Not shared bastion hosts used by other teams, not rented cloud instances you don't own exclusively.
 
-For jump hosts you don't fully trust, `ProxyJump` is safer than `ForwardAgent` — the connection happens client-side and the intermediate host never sees your key.
+For jump hosts you don't fully trust, `ProxyJump` is safer than `ForwardAgent`; the connection happens client-side and the intermediate host never sees your key.
 
-## Multiplexing — one TCP connection, many sessions
+## Multiplexing: one TCP connection, many sessions
 
 Every `ssh` invocation opens a new TCP connection and does a full handshake. On high-latency connections or servers with slow auth, this adds up. Multiplexing reuses an existing connection:
 
@@ -73,7 +73,7 @@ Host *
     ControlPersist 10m
 ```
 
-First connection to a host creates the control socket. Subsequent connections reuse it — they're nearly instant. `ControlPersist 10m` keeps the master connection alive for 10 minutes after you close the last session.
+First connection to a host creates the control socket. Subsequent connections reuse it; they're nearly instant. `ControlPersist 10m` keeps the master connection alive for 10 minutes after you close the last session.
 
 Create the directory first:
 
@@ -82,7 +82,7 @@ mkdir -p ~/.ssh/cm
 chmod 700 ~/.ssh/cm
 ```
 
-The practical benefit is noticeable. Running `git pull` over SSH, `rsync`, multiple terminal sessions to the same host — all share one connection. On a remote VPS over a mediocre connection, this makes a real difference.
+The practical benefit is noticeable. Running `git pull` over SSH, `rsync`, multiple terminal sessions to the same host: all share one connection. On a remote VPS over a mediocre connection, this makes a real difference.
 
 To check if a multiplexed connection exists:
 
@@ -96,7 +96,7 @@ To cleanly close it:
 ssh -O exit myserver
 ```
 
-## Per-host keys — stop using the same key everywhere
+## Per-host keys: stop using the same key everywhere
 
 I used to have one `id_rsa` key for everything. That's a mistake. If that key is compromised, everything is compromised.
 
@@ -120,7 +120,7 @@ Host personal-vps
     IdentitiesOnly yes
 ```
 
-`IdentitiesOnly yes` is important — it tells SSH to *only* try the key you specified, and not try every key in the agent. Without it, SSH will try all keys the agent knows about, which can trigger "Too many authentication failures" errors on servers with low `MaxAuthTries`.
+`IdentitiesOnly yes` is important: it tells SSH to *only* try the key you specified, and not try every key in the agent. Without it, SSH will try all keys the agent knows about, which can trigger "Too many authentication failures" errors on servers with low `MaxAuthTries`.
 
 Generate `ed25519` keys, not `rsa`. They're shorter, faster, and more secure:
 
@@ -128,7 +128,7 @@ Generate `ed25519` keys, not `rsa`. They're shorter, faster, and more secure:
 ssh-keygen -t ed25519 -C "deploy key for personal-vps" -f ~/.ssh/id_ed25519_personal
 ```
 
-## Match blocks — conditional config
+## Match blocks: conditional config
 
 `Match` lets you apply settings conditionally. Useful when behavior should change based on context:
 
@@ -142,9 +142,9 @@ Match Host github.com gitlab.com
     AddKeysToAgent yes
 ```
 
-You can match on `Host`, `User`, `LocalUser`, `Network`, and more. I use this for VPN-dependent hosts — if I'm connected to the office VPN, certain hosts should route directly; otherwise they need the jump host. You can approximate this by keeping a separate config file per network and symlinking, but `Match` handles simpler cases cleanly.
+You can match on `Host`, `User`, `LocalUser`, `Network`, and more. I use this for VPN-dependent hosts: if I'm connected to the office VPN, certain hosts should route directly; otherwise they need the jump host. You can approximate this by keeping a separate config file per network and symlinking, but `Match` handles simpler cases cleanly.
 
-## ServerAliveInterval — stop getting dropped
+## ServerAliveInterval: stop getting dropped
 
 On connections that go idle, some firewalls and NAT devices close the session. You come back to a frozen terminal and have to open a new one.
 
@@ -156,7 +156,7 @@ Host *
 
 Sends a keepalive packet every 60 seconds. If 3 go unanswered, the SSH client terminates the connection. Cleaner than a frozen terminal that never times out.
 
-## AddKeysToAgent — automatic key loading
+## AddKeysToAgent: automatic key loading
 
 ```
 Host *
@@ -173,7 +173,7 @@ Host *
     IdentityFile ~/.ssh/id_ed25519
 ```
 
-## HashKnownHosts — a privacy setting worth knowing
+## HashKnownHosts: a privacy setting worth knowing
 
 By default, `~/.ssh/known_hosts` stores hostnames in plaintext. If someone gets access to your known_hosts file, they can see a list of every host you've connected to. `HashKnownHosts yes` stores SHA1 hashes instead:
 
@@ -227,7 +227,7 @@ Host vps
     IdentitiesOnly yes
 ```
 
-The `Host *` block at the top sets defaults. More specific blocks below it override what they need to. The order matters — SSH reads top to bottom and first match wins for each directive, so put specific hosts before catch-all patterns.
+The `Host *` block at the top sets defaults. More specific blocks below it override what they need to. The order matters: SSH reads top to bottom and first match wins for each directive, so put specific hosts before catch-all patterns.
 
 ## Debugging SSH connection issues
 

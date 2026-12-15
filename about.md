@@ -8,9 +8,9 @@ permalink: /about/
 
 ## Hey
 
-I'm **3h4x** — infrastructure engineer, builder, tinkerer. Been doing this for over 15 years, starting as a sysadmin, moving through DevOps into architecture and backend development. AWS is my home turf, Terraform and Kubernetes are my daily tools, and I write backend services in Python and TypeScript when the situation calls for it.
+I'm **3h4x**: infrastructure engineer, builder, tinkerer. Been doing this for over 15 years, starting as a sysadmin, moving through DevOps into architecture and backend development. AWS is my home turf, Terraform and Kubernetes are my daily tools, and I write backend services in Python and TypeScript when the situation calls for it.
 
-These days I'm deep into AI tooling and the agentic space — Claude Code as a daily driver, building agentic workflows, and following emerging protocols like MCP and x402. At night I deploy smart contracts on Ethereum L2s and build whatever catches my attention.
+These days I'm deep into AI tooling and the agentic space: Claude Code as a daily driver, building agentic workflows, and following emerging protocols like MCP and x402. At night I deploy smart contracts on Ethereum L2s and build whatever catches my attention.
 
 This blog is where I write about things I've learned, broken, or built. No fluff, no sponsored content. Just technical posts about tools and problems I actually deal with.
 
@@ -37,7 +37,7 @@ This blog is where I write about things I've learned, broken, or built. No fluff
 
   <a href="https://github.com/3h4x/terraform-prometheus-ecs" class="repo-card">
     <h3>terraform-prometheus-ecs</h3>
-    <p>Prometheus integration with ECS — node monitoring, cadvisor, application metrics.</p>
+    <p>Prometheus integration with ECS: node monitoring, cadvisor, application metrics.</p>
     <span class="repo-lang">HCL</span>
   </a>
 

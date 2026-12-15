@@ -1,22 +1,22 @@
 ---
 layout: post
-title: "Migrating from ethers.js to viem — what broke and what got better"
+title: "Migrating from ethers.js to viem: what broke and what got better"
 categories: tech
 tags: [web3, typescript, devtools, viem]
 comments: True
 ---
 
-I spent a good chunk of last year migrating from `ethers.js` v5 to `viem`. Not because I had to — `ethers` was working fine. But I kept seeing `viem` pop up in every modern web3 project, and after reading the docs I understood why. It's a fundamentally better approach to the same problem.
+I spent a good chunk of last year migrating from `ethers.js` v5 to `viem`. Not because I had to; `ethers` was working fine. But I kept seeing `viem` pop up in every modern web3 project, and after reading the docs I understood why. It's a fundamentally better approach to the same problem.
 
 <!-- readmore -->
 
 ## Why viem exists
 
-`ethers.js` is battle-tested and comprehensive. It's also a kitchen-sink library — you import the whole thing or nothing. v6 improved tree-shaking but the API surface is still enormous. `viem` was built from the start with TypeScript and tree-shaking as first-class concerns.
+`ethers.js` is battle-tested and comprehensive. It's also a kitchen-sink library: you import the whole thing or nothing. v6 improved tree-shaking but the API surface is still enormous. `viem` was built from the start with TypeScript and tree-shaking as first-class concerns.
 
 The pitch: fully typed, tree-shakeable, modular. Every function is importable independently. Your bundle only includes what you use.
 
-That's the theory. In practice, the difference in bundle size matters most for frontends. For Node.js scripts and backend services, it matters less. But the TypeScript experience is genuinely better with `viem` regardless of context — and that alone justified the migration for me.
+That's the theory. In practice, the difference in bundle size matters most for frontends. For Node.js scripts and backend services, it matters less. But the TypeScript experience is genuinely better with `viem` regardless of context, and that alone justified the migration for me.
 
 ## The basic setup
 
@@ -72,7 +72,7 @@ const balance = await publicClient.readContract({
   functionName: 'balanceOf',
   args: [userAddress],
 });
-// balance is a bigint — native JS primitive
+// balance is a bigint, native JS primitive
 console.log(balance.toString());
 ```
 
@@ -86,7 +86,7 @@ const results = await publicClient.multicall({
     { address, abi, functionName: 'totalSupply' },
   ],
 });
-// results is typed based on the ABI — TypeScript knows the return types
+// results is typed based on the ABI, so TypeScript knows the return types
 ```
 
 This is where the TypeScript advantage really shows. If your ABI is typed (which `viem` encourages with `as const`), `multicall` results are fully typed. No casting, no guessing.
@@ -136,7 +136,7 @@ const abi = [
 
 Now TypeScript knows that `transfer` takes `[Address, bigint]` and returns `boolean`. If you pass the wrong types, the compiler tells you before you hit the network. With `ethers`, you'd find out at runtime.
 
-In practice, I generate ABIs from Foundry's build output and they come pre-typed. The `as const` assertion is the key — it tells TypeScript to treat the array as a literal type, not just `Array<object>`.
+In practice, I generate ABIs from Foundry's build output and they come pre-typed. The `as const` assertion is the key: it tells TypeScript to treat the array as a literal type, not just `Array<object>`.
 
 ## Event listeners
 
@@ -166,7 +166,7 @@ const unwatch = publicClient.watchContractEvent({
 unwatch();
 ```
 
-The `unwatch()` pattern is cleaner than `contract.removeAllListeners()`. The `onLogs` receives a typed array — `log.args` is fully typed if you use the ABI correctly. That said, `viem`'s polling-based approach (default) vs `ethers`'s WebSocket subscriptions is a trade-off. For WebSocket, `viem` supports it via the `webSocket` transport.
+The `unwatch()` pattern is cleaner than `contract.removeAllListeners()`. The `onLogs` receives a typed array; `log.args` is fully typed if you use the ABI correctly. That said, `viem`'s polling-based approach (default) vs `ethers`'s WebSocket subscriptions is a trade-off. For WebSocket, `viem` supports it via the `webSocket` transport.
 
 ## Wallet connections in the browser
 
@@ -186,13 +186,13 @@ const { data: walletClient } = useWalletClient();
 const publicClient = usePublicClient();
 ```
 
-If you're in a React app, `wagmi` is the answer. It wraps `viem` and handles connection state, chain switching, account changes. The `ethers` equivalent was `web3-react` or `wagmi` v1 (which used ethers). `wagmi` v2+ is viem-native and the difference shows — fewer footguns, better TypeScript, first-class React hooks.
+If you're in a React app, `wagmi` is the answer. It wraps `viem` and handles connection state, chain switching, account changes. The `ethers` equivalent was `web3-react` or `wagmi` v1 (which used ethers). `wagmi` v2+ is viem-native and the difference shows: fewer footguns, better TypeScript, first-class React hooks.
 
 ## What's worse
 
 Honestly? Mostly verbosity. Simple scripts that took 5 lines with `ethers` take 12 with `viem`. The `createPublicClient`/`createWalletClient` setup is more ceremony.
 
-ENS resolution is also less convenient — `ethers` has it baked in, `viem` requires explicit calls to the ENS contracts.
+ENS resolution is also less convenient: `ethers` has it baked in; `viem` requires explicit calls to the ENS contracts.
 
 Error messages can be cryptic. `viem` throws typed errors (good!) but the error objects can be deeply nested. You'll write a few `instanceof` checks.
 
@@ -201,7 +201,7 @@ Error messages can be cryptic. `viem` throws typed errors (good!) but the error 
 The TypeScript experience is genuinely superior. Less casting, fewer `any` escapes, actual compile-time guarantees. `bigint` everywhere instead of `BigNumber` (which was always a wrapper). Tree-shaking actually works. The `simulateContract` function for dry-running writes before submitting is excellent:
 
 ```typescript
-// Simulate first — throws if the transaction would revert
+// Simulate first: throws if the transaction would revert
 const { request } = await publicClient.simulateContract({
   address,
   abi,
@@ -228,7 +228,7 @@ Address checksumming. `viem` is strict about `Address` type (checksummed) vs pla
 
 I did it incrementally. Started by replacing provider and read calls in one module, kept `ethers` for write operations until I understood the `walletClient` API. Took about a week of evenings for a medium-sized codebase.
 
-The rough order that worked: providers first, then reads, then events, then writes. Test each step before moving on. The TypeScript errors will guide you — `viem`'s types are strict and the compiler will complain until things are right.
+The rough order that worked: providers first, then reads, then events, then writes. Test each step before moving on. The TypeScript errors will guide you; `viem`'s types are strict and the compiler will complain until things are right.
 
 Worth it? Yeah. I wouldn't start a new web3 project with `ethers.js` v5 today.
 
