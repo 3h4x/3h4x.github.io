@@ -1,0 +1,123 @@
+<figure class="dg qrp" data-qrp>
+  <div class="qrp-scroll"><svg class="qrp-svg" viewBox="0 0 560 250" role="img" aria-labelledby="qrp-title qrp-desc">
+    <title id="qrp-title">RoPE turns the query and the key by their positions</title>
+    <desc id="qrp-desc">A query and a key, both the vector [1, 0], are turned by 0.5 radians per position. At positions 3 and 1, 4 and 2, or 10 and 8 the angle between them is 1 radian and their score is 0.54. At positions 10 and 4 the angle is 3 radians and the score is -0.99. At the same position the score is 1.</desc>
+    <circle class="qrp-ring" cx="130" cy="125" r="92"/>
+    <line class="qrp-axis" x1="30" y1="125" x2="230" y2="125"/>
+    <line class="qrp-axis" x1="130" y1="25" x2="130" y2="225"/>
+    <path class="qrp-arc"/>
+    <line class="qrp-k" x1="130" y1="125"/>
+    <line class="qrp-q" x1="130" y1="125"/>
+    <circle class="qrp-kdot" r="6"/>
+    <circle class="qrp-qdot" r="6"/>
+    <text class="qrp-lab" x="290" y="58">query position</text><text class="qrp-num qrp-qn" x="520" y="58" text-anchor="end"></text>
+    <text class="qrp-lab" x="290" y="90">key position</text><text class="qrp-num qrp-kn" x="520" y="90" text-anchor="end"></text>
+    <text class="qrp-lab" x="290" y="122">distance</text><text class="qrp-num qrp-dn" x="520" y="122" text-anchor="end"></text>
+    <text class="qrp-lab" x="290" y="154">angle between them</text><text class="qrp-num qrp-an" x="520" y="154" text-anchor="end"></text>
+    <line class="qrp-sep" x1="290" y1="172" x2="520" y2="172"/>
+    <text class="qrp-lab qrp-strong" x="290" y="200">score (dot product)</text><text class="qrp-num qrp-score" x="520" y="200" text-anchor="end"></text>
+    <circle class="qrp-qdot" cx="296" cy="232" r="5"/><text class="qrp-key" x="306" y="236">query</text>
+    <circle class="qrp-kdot" cx="370" cy="232" r="5"/><text class="qrp-key" x="380" y="236">key</text>
+  </svg></div>
+  <figcaption class="qrp-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.qrp{margin:1.75em 0 2em;padding:1.1em 1.2em 1em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.qrp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.qrp-svg{display:block;min-width:560px;width:100%;height:auto}
+.qrp-ring{fill:var(--dg-surface);stroke:var(--dg-stroke);stroke-width:1.5}
+.qrp-axis,.qrp-sep{stroke:var(--dg-line);stroke-width:1}
+.qrp-arc{fill:none;stroke:var(--dg-faint);stroke-width:2;stroke-dasharray:3 3}
+.qrp-q{stroke:var(--dg-blue);stroke-width:4;stroke-linecap:round}
+.qrp-k{stroke:var(--dg-amber-dot);stroke-width:4;stroke-linecap:round}
+.qrp-qdot{fill:var(--dg-blue)}
+.qrp-kdot{fill:var(--dg-amber-dot)}
+.qrp-lab{font-size:15px;fill:var(--dg-text)}
+.qrp-strong{font-weight:650;fill:var(--dg-ink)}
+.qrp-num{font-size:16px;font-weight:650;fill:var(--dg-ink);font-variant-numeric:tabular-nums}
+.qrp-score{font-size:18px}
+.qrp-score.is-neg{fill:var(--dg-red-text)}
+.qrp-key{font-size:13px;fill:var(--dg-muted)}
+.qrp-status{margin:.6em auto 0;max-width:36em;min-height:4.5em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var TH = 0.5, CX = 130, CY = 125, R = 92;
+  var STEPS = [
+    { m: 3, n: 1, text: 'The query at position 3 is turned by 3 x 0.5 = 1.5 radians, the key at position 1 by 0.5. The angle between them is 1 radian, and their score is 0.54.' },
+    { m: 4, n: 2, text: 'Move both forward by one. Both arrows turn by the same amount, so the angle between them stays 1 radian and the score stays 0.54.' },
+    { m: 10, n: 8, text: 'At positions 10 and 8 the arrows point somewhere else entirely, but they are still 2 apart: the score is 0.54 again.' },
+    { m: 10, n: 4, text: 'Now 6 apart, at 10 and 4: the angle between them is 3 radians and the score drops to -0.99.' },
+    { m: 3, n: 3, text: 'At the same position the arrows coincide and the score is 1. The score depends on how far apart two tokens are, not on where in the text they stand.' }
+  ];
+  var FINAL = 'RoPE turns the query and the key by an angle that grows with their position, so their score depends only on the distance: 0.54 at positions 3 and 1, 4 and 2, or 10 and 8, and -0.99 at 10 and 4.';
+
+  function init(fig) {
+    var $ = function (s) { return fig.querySelector(s); };
+    var q = $('.qrp-q'), k = $('.qrp-k'), arc = $('.qrp-arc'), status = $('.qrp-status');
+    var qd = $('circle.qrp-qdot'), kd = $('circle.qrp-kdot');
+    var qn = $('.qrp-qn'), kn = $('.qrp-kn'), dn = $('.qrp-dn'), an = $('.qrp-an'), sc = $('.qrp-score');
+    var cur = { m: 0, n: 0 };
+
+    function pt(a, r) { return [CX + r * Math.cos(a), CY - r * Math.sin(a)]; }
+    function draw(m, n) {
+      var a = m * TH, b = n * TH, p = pt(a, R), r = pt(b, R);
+      q.setAttribute('x2', p[0]); q.setAttribute('y2', p[1]); qd.setAttribute('cx', p[0]); qd.setAttribute('cy', p[1]);
+      k.setAttribute('x2', r[0]); k.setAttribute('y2', r[1]); kd.setAttribute('cx', r[0]); kd.setAttribute('cy', r[1]);
+      var gap = a - b, s = pt(b, 34), e = pt(a, 34);
+      arc.setAttribute('d', Math.abs(gap) < 1e-3 ? '' : 'M' + s[0] + ' ' + s[1] + ' A34 34 0 ' + (Math.abs(gap) > Math.PI ? 1 : 0) + ' ' + (gap > 0 ? 0 : 1) + ' ' + e[0] + ' ' + e[1]);
+    }
+    function label(st) {
+      var d = st.m - st.n, score = Math.cos(d * TH);
+      qn.textContent = st.m; kn.textContent = st.n; dn.textContent = d;
+      an.textContent = (d * TH).toFixed(1) + ' rad';
+      sc.textContent = (Math.abs(score) < .005 ? 0 : score).toFixed(2);
+      sc.classList.toggle('is-neg', score < 0);
+    }
+    function say(t) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
+    }
+    function move(to, done) {
+      var from = { m: cur.m, n: cur.n }, t0 = null, dur = 1100;
+      function frame(ts) {
+        if (t0 === null) t0 = ts;
+        var u = Math.min(1, (ts - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        draw(from.m + (to.m - from.m) * e, from.n + (to.n - from.n) * e);
+        if (u < 1) requestAnimationFrame(frame); else { cur = { m: to.m, n: to.n }; done(); }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { cur = STEPS[2]; draw(10, 8); label(STEPS[2]); status.textContent = FINAL; return; }
+
+    var i = 0, timer = null, visible = false, busy = false;
+    function tick() {
+      timer = null;
+      if (!visible || busy) return;
+      var st = STEPS[i];
+      busy = true;
+      move(st, function () {
+        busy = false; label(st); say(st.text);
+        i = (i + 1) % STEPS.length;
+        timer = setTimeout(tick, i === 0 ? 6500 : 4200);
+      });
+    }
+    draw(0, 0); label({ m: 0, n: 0 }); status.textContent = 'Both vectors start as [1, 0], pointing right.';
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && !timer && !busy) timer = setTimeout(tick, 400);
+      }, { threshold: .25 }).observe(fig);
+    } else { draw(10, 8); label(STEPS[2]); status.textContent = FINAL; }
+  }
+
+  document.querySelectorAll('[data-qrp]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

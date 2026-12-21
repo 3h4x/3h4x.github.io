@@ -1,0 +1,119 @@
+<figure class="dg qat" data-qat>
+  <div class="qat-scroll"><svg class="qat-svg" viewBox="0 0 760 530" role="img" aria-labelledby="qat-title qat-desc">
+    <title id="qat-title">Where the last token's attention goes, layer by layer</title>
+    <desc id="qat-desc">A grid with one row per layer, 1 to 28, and one column per token: "Luke", ",", " I", " am", " your". Each cell shows the share of the last token's attention, averaged over 16 heads. In the first three layers attention is spread out, mostly over " your" itself and " am". From layer 4 on, 54 to 92% goes to the first token, "Luke". Of the rest, " your" gets up to 21% and " am" up to 17%.</desc>
+    <g class="qat-head"></g>
+    <g class="qat-grid"></g>
+    <rect class="qat-hl" x="0" y="0" width="0" height="0" rx="4"/>
+  </svg></div>
+  <figcaption class="qat-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.qat{margin:1.75em 0 2em}
+.qat-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.qat-svg{display:block;width:100%;max-width:680px;margin:0 auto;min-width:560px;height:auto;overflow:visible}
+.qat-tok{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;fill:var(--dg-ink)}
+.qat-cap{font-size:13px;fill:var(--dg-faint)}
+.qat-row{font-size:12.5px;fill:var(--dg-faint)}
+.qat-bg{fill:var(--dg-surface);stroke:var(--dg-line);stroke-width:1}
+.qat-cell{fill:var(--dg-blue);opacity:0;transition:opacity .45s}
+.qat-val{font-size:11.5px;fill:var(--dg-on-color);opacity:0;transition:opacity .45s;pointer-events:none}
+.qat-val.is-dark{fill:var(--dg-ink)}
+.qat-hl{fill:none;stroke:var(--dg-amber-dot);stroke-width:3;opacity:0;transition:opacity .3s,x .5s,y .5s,width .5s,height .5s}
+.qat-hl.is-on{opacity:1}
+.qat-status{margin:.6em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var TOK = ['Luke', ',', ' I', ' am', ' your'];
+  // share of the last token's attention on each token, averaged over 16 heads; one row per layer
+  var A = [[0.028,0.063,0.211,0.226,0.471],[0.11,0.204,0.152,0.224,0.31],[0.088,0.205,0.183,0.229,0.295],[0.72,0.04,0.032,0.166,0.042],[0.706,0.032,0.033,0.063,0.166],[0.659,0.056,0.036,0.128,0.121],[0.647,0.091,0.056,0.07,0.136],[0.646,0.103,0.045,0.067,0.138],[0.726,0.045,0.068,0.051,0.109],[0.689,0.07,0.033,0.055,0.153],[0.536,0.087,0.102,0.132,0.143],[0.608,0.08,0.054,0.051,0.207],[0.698,0.074,0.067,0.091,0.07],[0.654,0.027,0.065,0.14,0.114],[0.543,0.103,0.085,0.098,0.171],[0.705,0.023,0.052,0.108,0.111],[0.723,0.033,0.07,0.065,0.109],[0.66,0.059,0.059,0.11,0.111],[0.751,0.021,0.046,0.106,0.076],[0.83,0.014,0.035,0.04,0.081],[0.798,0.037,0.04,0.068,0.058],[0.918,0.02,0.018,0.015,0.03],[0.813,0.021,0.029,0.047,0.09],[0.832,0.007,0.019,0.045,0.097],[0.83,0.018,0.018,0.056,0.078],[0.869,0.022,0.012,0.017,0.079],[0.786,0.027,0.017,0.028,0.142],[0.777,0.007,0.011,0.051,0.154]];
+  var X0 = 150, CW = 110, Y0 = 62, RH = 16.5;
+  var STEPS = [
+    { rows: 3, hl: [0, 0, 3, 5], text: 'In the first three layers, the last token, " your", spreads its attention: over itself, " am" and " I".' },
+    { rows: 28, hl: [3, 0, 25, 1], text: 'From layer 4 on, 54 to 92% of it lands on "Luke". Not because of Luke: it is the first token, and the first token gets this share whatever the word is.' },
+    { rows: 28, hl: [3, 3, 25, 2], text: 'What is left goes mostly to the words just before the gap: " am" and " your" itself, up to a fifth each.' }
+  ];
+  var FINAL = 'From layer 4 on, 54 to 92% of the last token\'s attention goes to the first token, "Luke", the attention sink. Most of the rest goes to " am" and " your".';
+
+  function init(fig) {
+    var svg = fig.querySelector('svg'), head = svg.querySelector('.qat-head'), grid = svg.querySelector('.qat-grid');
+    var hl = svg.querySelector('.qat-hl'), status = fig.querySelector('.qat-status');
+    function el(name, attrs, parent) {
+      var e = document.createElementNS(NS, name);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      parent.appendChild(e); return e;
+    }
+    el('text', { x: X0 + CW * 2.5, y: 18, 'text-anchor': 'middle', 'class': 'qat-cap' }, head).textContent = "attention from ' your' (the last token) to each token, averaged over 16 heads";
+    TOK.forEach(function (t, j) {
+      el('text', { x: X0 + j * CW + CW / 2, y: 48, 'text-anchor': 'middle', 'class': 'qat-tok' }, head).textContent = JSON.stringify(t);
+    });
+    var cells = A.map(function (row, i) {
+      var y = Y0 + i * RH;
+      el('text', { x: X0 - 10, y: y + RH - 4.5, 'text-anchor': 'end', 'class': 'qat-row' }, grid).textContent = (i === 0 ? 'layer ' : '') + (i + 1);
+      return row.map(function (v, j) {
+        var x = X0 + j * CW;
+        el('rect', { x: x + 1, y: y + 1, width: CW - 2, height: RH - 2, 'class': 'qat-bg' }, grid);
+        var c = el('rect', { x: x + 1, y: y + 1, width: CW - 2, height: RH - 2, 'class': 'qat-cell' }, grid);
+        var tt = el('title', {}, c); tt.textContent = 'layer ' + (i + 1) + ', ' + JSON.stringify(TOK[j]) + ': ' + Math.round(v * 100) + '%';
+        var t = el('text', { x: x + CW / 2, y: y + RH - 4.5, 'text-anchor': 'middle', 'class': 'qat-val' + (v < .5 ? ' is-dark' : '') }, grid);
+        t.textContent = Math.round(v * 100) + '%';
+        return { c: c, t: t, v: v };
+      });
+    });
+
+    function reveal(n) {
+      cells.forEach(function (row, i) {
+        row.forEach(function (k) {
+          var on = i < n;
+          k.c.style.opacity = on ? Math.max(.06, k.v) : 0;
+          k.t.style.opacity = on ? 1 : 0;
+        });
+      });
+    }
+    function mark(h) {
+      if (!h) { hl.classList.remove('is-on'); return; }
+      hl.setAttribute('x', X0 + h[1] * CW - 2); hl.setAttribute('y', Y0 + h[0] * RH - 2);
+      hl.setAttribute('width', h[3] * CW + 4); hl.setAttribute('height', h[2] * RH + 4);
+      hl.classList.add('is-on');
+    }
+    function say(t) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
+    }
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { reveal(28); status.textContent = FINAL; return; }
+
+    var k = 0, shown = 0, timer = null, visible = false;
+    function tick() {
+      timer = null;
+      if (!visible) return;
+      if (k >= STEPS.length) { k = 0; shown = 0; reveal(0); mark(null); timer = setTimeout(tick, 900); return; }
+      var s = STEPS[k];
+      if (shown < s.rows) {
+        if (shown === 0 || (k === 1 && shown === 3)) { mark(null); }
+        shown++; reveal(shown);
+        timer = setTimeout(tick, 110); return;
+      }
+      mark(s.hl); say(s.text); k++;
+      timer = setTimeout(tick, k >= STEPS.length ? 6500 : 3600);
+    }
+    reveal(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && !timer) timer = setTimeout(tick, 400);
+      }, { threshold: .25 }).observe(fig);
+    } else { reveal(28); status.textContent = FINAL; }
+  }
+
+  document.querySelectorAll('[data-qat]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

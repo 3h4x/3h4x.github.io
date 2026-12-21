@@ -1,0 +1,114 @@
+<figure class="dg qpm" data-qpm>
+  <div class="qpm-scroll"><div class="qpm-inner" role="img" aria-label="Where Qwen3-0.6B's 596 million parameters are. The embedding table holds 155.6 million (26%), attention across 28 layers 176.2 million (30%), the MLP layers 264.2 million (44%), and the norms 58 thousand. One layer holds 15.7 million: query 2.1, key 1.0, value 1.0 and output 2.1 million in attention, and 3.1 million each in the gate, up and down projections of the MLP.">
+    <div class="qpm-head">the whole model: 596,049,920 parameters</div>
+    <div class="qpm-bar" data-bar="all"></div>
+    <div class="qpm-head">one of the 28 layers: 15,730,944 parameters</div>
+    <div class="qpm-bar" data-bar="layer"></div>
+  </div></div>
+  <figcaption class="qpm-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.qpm{margin:1.75em 0 2em;padding:1.1em 1.2em 1em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.qpm-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.qpm-inner{min-width:560px}
+.qpm-head{font-size:14px;font-weight:600;color:var(--dg-muted);margin:.2em 0 .45em}
+.qpm-bar{display:flex;height:58px;margin-bottom:1.3em;border-radius:6px;overflow:hidden;background:var(--dg-surface);border:1px solid var(--dg-line)}
+.qpm-seg{flex:0 0 auto;width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;white-space:nowrap;color:var(--dg-on-color);font-size:13px;line-height:1.25;border-right:2px solid var(--dg-surface);transition:width .8s cubic-bezier(.4,0,.2,1)}
+.qpm-seg:not(.is-on),.qpm-seg:last-child{border-right:0}
+.qpm-seg b{font-size:14px;font-weight:650}
+.qpm-seg span{opacity:0;transition:opacity .3s .5s}
+.qpm-seg.is-on span{opacity:1}
+.qpm-seg--emb{background:var(--dg-amber-dot)}
+.qpm-seg--att{background:var(--dg-blue)}
+.qpm-seg--mlp{background:var(--dg-green)}
+.qpm-seg--nrm{background:var(--dg-stroke-strong)}
+.qpm-status{margin:.2em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var BARS = {
+    all: [
+      { k: 'emb', name: 'embedding', val: '155.6M, 26%', n: 155582464 },
+      { k: 'att', name: 'attention x28', val: '176.2M, 30%', n: 176167936 },
+      { k: 'mlp', name: 'MLP x28', val: '264.2M, 44%', n: 264241152 },
+      { k: 'nrm', name: '', val: '', n: 58368 }
+    ],
+    layer: [
+      { k: 'att', name: 'query', val: '2.1M', n: 2097152 },
+      { k: 'att', name: 'key', val: '1.0M', n: 1048576 },
+      { k: 'att', name: 'value', val: '1.0M', n: 1048576 },
+      { k: 'att', name: 'output', val: '2.1M', n: 2097152 },
+      { k: 'mlp', name: 'gate', val: '3.1M', n: 3145728 },
+      { k: 'mlp', name: 'up', val: '3.1M', n: 3145728 },
+      { k: 'mlp', name: 'down', val: '3.1M', n: 3145728 }
+    ]
+  };
+  var STEPS = [
+    { bar: 'all', upto: 1, text: 'A quarter of the model is the embedding table: 1,024 numbers for each of 151,936 tokens.' },
+    { bar: 'all', upto: 2, text: 'Attention in all 28 layers adds 176 million: the parts that let tokens look at each other.' },
+    { bar: 'all', upto: 4, text: 'The MLP layers are the largest share, 44%. The norms are too small to see: 58 thousand numbers.' },
+    { bar: 'layer', upto: 4, text: 'Inside one layer, attention is four matrices. Key and value are half the size of query, because 8 heads serve 16.' },
+    { bar: 'layer', upto: 7, text: 'The MLP is three matrices of 3,072 by 1,024, about 60% of every layer.' }
+  ];
+  var FINAL = '596 million parameters: 26% embedding, 30% attention, 44% MLP. Each of the 28 layers holds 15.7 million, 60% of them in its MLP.';
+
+  function init(fig) {
+    var status = fig.querySelector('.qpm-status');
+    var segs = {};
+    Object.keys(BARS).forEach(function (b) {
+      var el = fig.querySelector('[data-bar="' + b + '"]');
+      var total = BARS[b].reduce(function (s, x) { return s + x.n; }, 0);
+      segs[b] = BARS[b].map(function (x) {
+        var d = document.createElement('div');
+        d.className = 'qpm-seg qpm-seg--' + x.k;
+        d.title = (x.name || 'norms') + ': ' + x.n.toLocaleString('en-US');
+        d.dataset.w = (x.n / total * 100).toFixed(3);
+        if (x.name) d.innerHTML = '<span><b>' + x.name + '</b></span><span>' + x.val + '</span>';
+        el.appendChild(d);
+        return d;
+      });
+    });
+
+    function apply(step) {
+      Object.keys(segs).forEach(function (b) {
+        var bi = Object.keys(BARS).indexOf(b), si = Object.keys(BARS).indexOf(step.bar);
+        segs[b].forEach(function (d, i) {
+          var on = bi < si || (bi === si && i < step.upto);
+          d.style.width = on ? d.dataset.w + '%' : '0';
+          d.classList.toggle('is-on', on);
+        });
+      });
+    }
+    function say(t) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
+    }
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { apply(STEPS[STEPS.length - 1]); status.textContent = FINAL; return; }
+
+    var i = 0, timer = null, visible = false;
+    function tick() {
+      timer = null;
+      if (!visible) return;
+      if (i >= STEPS.length) { i = 0; apply({ bar: 'all', upto: 0 }); timer = setTimeout(tick, 900); return; }
+      apply(STEPS[i]); say(STEPS[i].text); i++;
+      timer = setTimeout(tick, i >= STEPS.length ? 6000 : 3200);
+    }
+    apply({ bar: 'all', upto: 0 });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && !timer) timer = setTimeout(tick, 400);
+      }, { threshold: .35 }).observe(fig);
+    } else { apply(STEPS[STEPS.length - 1]); status.textContent = FINAL; }
+  }
+
+  document.querySelectorAll('[data-qpm]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
