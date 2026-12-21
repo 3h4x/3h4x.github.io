@@ -71,6 +71,10 @@ layout: default
   <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
 </article>
 
+{%- if content contains 'class="gl"' %}
+{% include glossary.html %}
+{%- endif %}
+
 <script>
   // Heading anchors: hover a section heading to reveal a #, click it to copy a
   // direct link to that section (and jump there). IDs come from kramdown auto_ids.

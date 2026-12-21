@@ -1,0 +1,79 @@
+# Short explanations shown as tooltips in posts.
+# Use in a post: {% include gl.html k="residual-stream" %}, or with other link text:
+# {% include gl.html k="token" text="tokens" %}. Mark a term once, where it first matters.
+
+token:
+  term: token
+  def: "A piece of text from the model's fixed list: a whole word, part of a word, a digit or a punctuation mark. The model reads and writes tokens, never single letters."
+tokenizer:
+  term: tokenizer
+  def: "The program that cuts text into tokens and turns each one into its number in the list, and back. It is fixed before training and is not part of the neural network."
+parameter:
+  term: parameters
+  def: "The numbers the model learned in training. Training adjusts them; running the model only reads them."
+model-size:
+  term: 0.6B
+  def: "Model size in billions of parameters: 0.6B is about 600 million. The large models behind chat products are hundreds of times bigger."
+weights:
+  term: weights
+  def: "Another word for the parameters, stored as big tables of numbers (matrices). The weights file holds all of them."
+hugging-face:
+  term: Hugging Face
+  def: "The main public site for sharing open models and datasets. Most open models, Qwen included, are downloaded from there."
+safetensors:
+  term: safetensors
+  def: "A simple file format for weights: a JSON header that lists each table, then the raw numbers. Unlike older formats, loading it cannot run any code."
+bfloat16:
+  term: bfloat16
+  def: "A 16-bit number format: the top half of a normal 32-bit float. It covers the same range of sizes with less precision, and takes half the memory."
+float32-rounding:
+  term: float32 rounding
+  def: "A 32-bit float keeps about 7 significant digits, so adding the same numbers in a different order gives very slightly different results."
+vector:
+  term: vector
+  def: "A list of numbers. In a language model each token is represented by one (1,024 numbers long in Qwen3-0.6B), and every step turns such lists into new ones."
+matrix:
+  term: matrix
+  def: "A table of numbers. Multiplying a vector by a matrix turns one list of numbers into another, possibly of a different length. That is most of the arithmetic a model does."
+dot-product:
+  term: dot product
+  def: "Multiply two vectors number by number and add up the results. The result is large when the two point in the same direction, so it works as a measure of similarity."
+norm:
+  term: length
+  def: "The size of a vector: the square root of the sum of its squared numbers. It says how big the vector is, not which direction it points in."
+embedding:
+  term: embedding
+  def: "The vector that stands for one token: a row of the embedding table, learned in training. Tokens that are used in similar ways end up with similar vectors."
+forward-pass:
+  term: forward pass
+  def: "One run of the model from input tokens to output scores. Nothing is learned during it: the weights are only read."
+layer:
+  term: layers
+  def: "The repeated block of the model: an attention step followed by an MLP step. Qwen3-0.6B stacks 28 of them. They have the same shape but each has its own weights."
+residual-stream:
+  term: residual stream
+  def: "The vector each token carries through the model. Every layer reads it and adds its result to it instead of replacing it, so it collects everything computed so far, like a notepad per token that each layer adds notes to."
+rmsnorm:
+  term: RMSNorm
+  def: "Rescales a vector so its numbers have a root mean square (a kind of average size) of 1, then multiplies each position by a learned weight. It keeps values from growing out of control between layers."
+attention:
+  term: attention
+  def: "The only step where tokens read from each other. Each token scores every earlier token for relevance and takes a weighted average of what they offer."
+head:
+  term: heads
+  def: "Independent copies of attention running side by side, each with its own smaller vectors (128 numbers in Qwen3-0.6B). Different heads can track different relationships between words."
+softmax:
+  term: softmax
+  def: "Turns any list of scores into probabilities: raise e to the power of each score, then divide by the total. Large scores get most of the weight, and the results add up to 1."
+mlp:
+  term: MLP
+  def: "Multi-layer perceptron, the plainest kind of neural network: multiply by a matrix, apply a non-linear function, multiply by another matrix. In a transformer it processes each token on its own."
+swiglu:
+  term: SwiGLU
+  def: "The MLP variant used here: two parallel projections, one passed through the SiLU function (it lets positive values through and mostly blocks negative ones), multiplied number by number. The first acts as a gate on the second."
+logits:
+  term: logits
+  def: "The raw score for every token in the vocabulary as the possible next one, before softmax. Higher means more likely; only the differences between scores matter."
+post-training:
+  term: trained further
+  def: "After learning from raw text (pre-training), a model is trained on conversations and feedback so it answers like an assistant. The model before that step is called the base model."

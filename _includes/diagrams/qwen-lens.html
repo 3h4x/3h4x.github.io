@@ -1,0 +1,168 @@
+<figure class="dg qll" data-qll>
+  <div class="qll-scroll"><div class="qll-inner">
+    <div class="qll-panel" aria-live="polite">
+      <div class="qll-where"></div>
+      <div class="qll-tops"></div>
+    </div>
+    <svg class="qll-svg" viewBox="0 0 760 210" role="img" aria-labelledby="qll-title qll-desc">
+      <title id="qll-title">Logit lens on "Luke, I am your"</title>
+      <desc id="qll-desc">The probability of " friend" and of " father" read after each of the 28 layers. In layers 5 to 22 the top guess is " own". " friend" reaches second place at layer 23, first place at layer 24 and peaks at 54% after layer 25; after the last layer it leads with only 6.2%. " father" never gets above fourth place and 6.8%.</desc>
+      <g class="qll-axis"></g>
+      <g class="qll-bars"></g>
+    </svg>
+  </div></div>
+  <figcaption class="qll-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.qll{margin:1.75em 0 2em;padding:1.1em 1.2em 1em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.qll-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.qll-inner{min-width:560px}
+.qll-panel{display:grid;grid-template-columns:11em 1fr;gap:1em;align-items:center;margin-bottom:.6em;min-height:6.8em}
+.qll-where{font-size:15px;color:var(--dg-muted);line-height:1.4}
+.qll-where b{display:block;font-size:22px;color:var(--dg-ink)}
+.qll-top{display:grid;grid-template-columns:7.5em 1fr 3.6em;align-items:center;gap:.5em;margin:.2em 0}
+.qll-tok{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;color:var(--dg-ink);white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.qll-track{height:14px;border-radius:3px;background:var(--dg-surface);overflow:hidden}
+.qll-fill{height:100%;width:0;background:var(--dg-stroke-strong);border-radius:3px;transition:width .35s}
+.qll-top.is-friend .qll-fill{background:var(--dg-green)}
+.qll-top.is-friend .qll-tok{color:var(--dg-green-text);font-weight:650}
+.qll-top.is-father .qll-fill{background:var(--dg-amber-dot)}
+.qll-top.is-father .qll-tok{color:var(--dg-amber);font-weight:650}
+.qll-key{font-size:12.5px}
+.qll-key-fr{fill:var(--dg-green-text)}
+.qll-key-fa{fill:var(--dg-amber)}
+.qll-bar2{fill:var(--dg-amber-dot);opacity:.35;transition:opacity .25s}
+.qll-bar2.is-seen{opacity:.8}
+.qll-bar2.is-here{opacity:1}
+.qll-pct{font-size:14px;color:var(--dg-muted);text-align:right}
+.qll-svg{display:block;width:100%;height:auto;overflow:visible}
+.qll-grid{stroke:var(--dg-line);stroke-width:1}
+.qll-lbl{font-size:12.5px;fill:var(--dg-faint)}
+.qll-bar{fill:var(--dg-green);opacity:.35;transition:opacity .25s}
+.qll-bar.is-seen{opacity:.75}
+.qll-bar.is-here{opacity:1}
+.qll-hit{fill:transparent;cursor:pointer}
+.qll-x{font-size:12px;fill:var(--dg-faint)}
+.qll-x.is-here{fill:var(--dg-ink);font-weight:650}
+.qll-zero{fill:var(--dg-stroke)}
+.qll-status{margin:.5em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  // [top-3 [token, p]], p(" friend"), rank, p(" father"), rank, |x| of the last token. Index 0 is the embedding.
+  var D = [[[[" your",0.996],["你的",0.004],["your",0.0]],0.0,5054,0.0,9131,0.9],[[["ths",0.162],[" own",0.155],[" directly",0.062]],0.0,7514,0.0,24012,7.8],[[["d",0.186],[" own",0.149],[" directly",0.102]],0.0,3870,0.0,11781,10.1],[[[" own",0.283],["dings",0.174],[" mileage",0.066]],0.0,1990,0.0,13155,11.5],[[[" kind",0.093],["ria",0.057],[" own",0.043]],0.0022,55,0.0001,1257,18.7],[[[" own",0.836],["s",0.011],["'",0.009]],0.0001,166,0.0,1791,19.1],[[[" own",0.111],["',\r\n",0.056],["s",0.047]],0.0,2732,0.0,2006,23.1],[[["\r\n",0.469],[" ant",0.059],["...\r\n",0.048]],0.0,3588,0.0,1177,23.9],[[["...\r\n",0.266],["\r\n",0.176],[" ant",0.077]],0.0,813,0.0,1188,24.2],[[["'ve",0.079],["',",0.076],[" own",0.076]],0.0,1597,0.0,4095,28.0],[[["个人",0.196],["\r\n",0.079],["pic",0.056]],0.0004,167,0.0,2734,32.9],[[["ạnh",0.117],["个人",0.084],["背",0.069]],0.0003,271,0.0001,729,40.5],[[[" own",0.123],[" back",0.037],["untary",0.036]],0.0009,121,0.0014,73,51.8],[[["'",0.087],["self",0.079],[" own",0.058]],0.002,48,0.0006,125,54.2],[[[" own",0.119],["self",0.058],["s",0.036]],0.0008,120,0.0005,200,55.6],[[["...",0.118],["s",0.041],["self",0.038]],0.0005,205,0.0004,265,58.8],[[["ur",0.049],["voice",0.044],["íd",0.038]],0.0009,137,0.0002,483,62.7],[[["...",0.07],["\\\"",0.047],["ath",0.044]],0.0013,100,0.0006,232,81.2],[[[" own",0.16],["...",0.135],["________",0.048]],0.0036,40,0.003,45,101.8],[[[" ",0.249],["...",0.067],[" best",0.06]],0.005,32,0.0025,49,121.3],[[[" own",0.852],[" ",0.056],[" best",0.014]],0.006,7,0.0014,12,152.3],[[[" own",0.912],[" favorite",0.02],[" ",0.018]],0.007,4,0.0005,23,189.6],[[[" own",0.861],[" favorite",0.061],[" best",0.021]],0.0056,6,0.0006,19,242.1],[[[" own",0.472],[" friend",0.177],[" partner",0.129]],0.1771,2,0.0227,5,307.5],[[[" friend",0.36],[" partner",0.213],[" own",0.129]],0.3602,1,0.0681,4,371.5],[[[" friend",0.541],[" best",0.076],[" partner",0.068]],0.541,1,0.0444,4,472.8],[[[" friend",0.488],[" best",0.092],[" partner",0.049]],0.4879,1,0.0376,4,562.6],[[[" best",0.247],[" friend",0.081],[" teacher",0.039]],0.0814,2,0.0214,5,611.0],[[[" friend",0.062],[" best",0.031],[" teacher",0.025]],0.0619,1,0.0214,4,665.3]];
+  var NOTES = {
+    0: 'Before any layer, the stream is just the embedding of " your", so the closest output token is " your" itself.',
+    1: 'Early layers guess grammar, not facts. " father" is about 24,000th.',
+    5: '" own" leads with 84%: "your own" is the most common way to go on.',
+    12: '" father" climbs to 73rd place. " friend" is 121st.',
+    20: '" own" leads with 85%. " friend" is 7th, " father" 12th.',
+    23: '" friend" jumps to second place with 18%. " father" reaches 5th.',
+    24: '" friend" takes first place with 36%. " father" is 4th with 6.8%, the best it ever does.',
+    25: '" friend" peaks at 54%.',
+    27: 'For one layer " best" leads with 25%, and " friend" drops to 8%.',
+    28: 'The last layer spreads the bets: " friend" wins with 6.2%, " father" stays 4th with 2.1%.'
+  };
+  var X0 = 46, X1 = 744, Y0 = 18, Y1 = 170, YMAX = .6, N = D.length, BW = (X1 - X0) / N;
+
+  function init(fig) {
+    var svg = fig.querySelector('svg');
+    var axis = svg.querySelector('.qll-axis'), barsG = svg.querySelector('.qll-bars');
+    var where = fig.querySelector('.qll-where'), tops = fig.querySelector('.qll-tops');
+    var status = fig.querySelector('.qll-status');
+    function el(name, attrs, parent) {
+      var e = document.createElementNS(NS, name);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      parent.appendChild(e); return e;
+    }
+    [0, .3, .6].forEach(function (v) {
+      var y = Y1 - v / YMAX * (Y1 - Y0);
+      el('line', { x1: X0, x2: X1, y1: y, y2: y, 'class': 'qll-grid' }, axis);
+      el('text', { x: X0 - 8, y: y + 4, 'text-anchor': 'end', 'class': 'qll-lbl' }, axis).textContent = Math.round(v * 100) + '%';
+    });
+    el('text', { x: X0, y: Y0 - 6, 'class': 'qll-lbl' }, axis).textContent = 'probability if the model stopped here:';
+    el('text', { x: X0 + 258, y: Y0 - 6, 'class': 'qll-key qll-key-fr' }, axis).textContent = '\u25A0 " friend"';
+    el('text', { x: X0 + 345, y: Y0 - 6, 'class': 'qll-key qll-key-fa' }, axis).textContent = '\u25A0 " father"';
+    var bars = [], bars2 = [], xs = [], HW = (BW - 6) / 2;
+    D.forEach(function (d, i) {
+      var x = X0 + i * BW + 3, h = d[1] / YMAX * (Y1 - Y0), h2 = d[3] / YMAX * (Y1 - Y0);
+      el('rect', { x: x, y: Y1 - 2, width: BW - 6, height: 2, 'class': 'qll-zero' }, barsG);
+      bars.push(el('rect', { x: x, y: Y1 - h, width: HW, height: h, 'class': 'qll-bar' }, barsG));
+      bars2.push(el('rect', { x: x + HW, y: Y1 - h2, width: HW, height: h2, 'class': 'qll-bar2' }, barsG));
+      var t = el('text', { x: x + (BW - 6) / 2, y: Y1 + 18, 'text-anchor': 'middle', 'class': 'qll-x' }, barsG);
+      t.textContent = i === 0 ? 'emb' : (i % 2 === 0 || i === 23 ? i : '');
+      xs.push(t);
+      var hit = el('rect', { x: X0 + i * BW, y: Y0, width: BW, height: Y1 - Y0 + 24, 'class': 'qll-hit' }, barsG);
+      hit.addEventListener('mouseenter', function () { stop(); show(i, true); });
+      hit.addEventListener('click', function () { stop(); show(i, true); });
+    });
+    el('text', { x: (X0 + X1) / 2, y: Y1 + 38, 'text-anchor': 'middle', 'class': 'qll-lbl' }, axis).textContent = 'layer';
+    var rows = [0, 1, 2].map(function () {
+      var r = document.createElement('div'); r.className = 'qll-top';
+      r.innerHTML = '<span class="qll-tok"></span><span class="qll-track"><span class="qll-fill" style="display:block"></span></span><span class="qll-pct"></span>';
+      tops.appendChild(r); return r;
+    });
+
+    function fmt(p) { return p >= .1 ? Math.round(p * 100) + '%' : p >= .001 ? (p * 100).toFixed(1) + '%' : '<0.1%'; }
+    var lastNote = '';
+    function show(i, explicit) {
+      var d = D[i];
+      [bars, bars2].forEach(function (set) { set.forEach(function (b, j) { b.classList.toggle('is-seen', j <= i); b.classList.toggle('is-here', j === i); }); });
+      xs.forEach(function (t, j) { t.classList.toggle('is-here', j === i); t.textContent = j === 0 ? 'emb' : (j % 2 === 0 || j === 23 || j === i ? j : ''); });
+      where.innerHTML = (i === 0 ? '<b>embedding</b>before layer 1' : '<b>after layer ' + i + '</b>of 28') +
+        '<br>" friend": ' + (d[2] === 1 ? '1st' : '#' + d[2].toLocaleString('en-US')) +
+        '<br>" father": #' + d[4].toLocaleString('en-US');
+      d[0].forEach(function (t, j) {
+        rows[j].classList.toggle('is-friend', t[0] === ' friend');
+        rows[j].classList.toggle('is-father', t[0] === ' father');
+        rows[j].querySelector('.qll-tok').textContent = JSON.stringify(t[0]);
+        rows[j].querySelector('.qll-fill').style.width = (t[1] * 100) + '%';
+        rows[j].querySelector('.qll-pct').textContent = fmt(t[1]);
+      });
+      var note = NOTES[i];
+      if (!note && explicit) {
+        note = 'Layer ' + i + ': ' + JSON.stringify(d[0][0][0]) + ' leads with ' + fmt(d[0][0][1]) + '. " friend" is ' +
+          (d[2] === 1 ? '1st' : '#' + d[2].toLocaleString('en-US')) + ', " father" #' + d[4].toLocaleString('en-US') + '.';
+      }
+      if (note && note !== lastNote) {
+        lastNote = note;
+        status.style.opacity = 0;
+        setTimeout(function () { status.textContent = note; status.style.opacity = 1; }, 180);
+      }
+    }
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timer = null, visible = false, auto = !reduce, i = 0;
+    function stop() { auto = false; if (timer) { clearTimeout(timer); timer = null; } }
+    function tick() {
+      timer = null;
+      if (!auto || !visible) return;
+      show(i);
+      var wait = NOTES[i] ? 2600 : 420;
+      i++;
+      if (i >= N) { i = 0; wait = 6000; }
+      timer = setTimeout(tick, wait);
+    }
+    if (reduce) {
+      show(N - 1);
+      status.textContent = '" own" leads through layer 22. " friend" takes first place at layer 24, peaks at 54% and ends at 6.2%; " father" never gets above 4th. Hover a bar to see the top guesses at that layer.';
+      return;
+    }
+    show(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && auto && !timer) timer = setTimeout(tick, 600);
+      }, { threshold: .35 }).observe(fig);
+    } else { show(N - 1); }
+  }
+
+  document.querySelectorAll('[data-qll]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

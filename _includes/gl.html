@@ -1,0 +1,1 @@
+{%- assign g = site.data.glossary[include.k] -%}{%- if g -%}<button type="button" class="gl" title="{{ g.def | escape }}">{{ include.text | default: g.term }}</button>{%- else -%}<mark>glossary key missing: {{ include.k }}</mark>{%- endif -%}

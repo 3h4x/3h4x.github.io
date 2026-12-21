@@ -1,0 +1,72 @@
+<style>
+.post-content .gl{font:inherit;color:inherit;background:none;border:0;border-bottom:1px dotted currentColor;padding:0;margin:0;cursor:help;text-align:inherit;line-height:inherit;-webkit-tap-highlight-color:transparent}
+.post-content .gl:hover,.post-content .gl[aria-describedby]{border-bottom-style:solid}
+.post-content .gl:focus-visible{outline:2px solid #2b59c3;outline-offset:2px;border-radius:2px}
+.gl-tip{--gl-bg:#1d2433;--gl-fg:#f3f5f9;--gl-term:#fff;position:fixed;z-index:2147483000;max-width:min(22em,calc(100vw - 16px));padding:.6em .8em;border-radius:8px;background:var(--gl-bg);color:var(--gl-fg);font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.18);opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;pointer-events:auto}
+.gl-tip b{display:block;color:var(--gl-term);font-weight:650;margin-bottom:.15em}
+.gl-tip.is-on{opacity:1;visibility:visible}
+[data-theme="dark"] .gl-tip{--gl-bg:#e6e9ef;--gl-fg:#22253a;--gl-term:#000}
+@media (prefers-reduced-motion:reduce){.gl-tip{transition:none}}
+</style>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.post-content .gl');
+  if (!terms.length) { return; }
+  var tip = document.createElement('div');
+  tip.className = 'gl-tip';
+  tip.id = 'gl-tip';
+  tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  var cur = null, pinned = false, hideTimer = null;
+
+  Array.prototype.forEach.call(terms, function (el) {
+    // the title is the no-JS fallback; keep the text, drop the native tooltip
+    el.setAttribute('data-def', el.getAttribute('title') || '');
+    el.removeAttribute('title');
+    el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !pinned) { show(el); } });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !pinned) { later(); } });
+    el.addEventListener('focus', function () { if (el.matches(':focus-visible')) { show(el); } });
+    el.addEventListener('blur', function () { if (!pinned) { later(); } });
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (cur === el && pinned) { hide(); } else { show(el); pinned = true; }
+    });
+  });
+  tip.addEventListener('pointerenter', function () { clearTimeout(hideTimer); });
+  tip.addEventListener('pointerleave', function () { if (!pinned) { later(); } });
+  document.addEventListener('click', function (e) { if (cur && !tip.contains(e.target)) { hide(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) { var el = cur; hide(); el.focus(); } });
+  window.addEventListener('scroll', place, { passive: true });
+  window.addEventListener('resize', place);
+
+  function show(el) {
+    clearTimeout(hideTimer);
+    if (cur && cur !== el) { cur.removeAttribute('aria-describedby'); pinned = false; }
+    cur = el;
+    tip.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = el.textContent;
+    tip.appendChild(b);
+    tip.appendChild(document.createTextNode(el.getAttribute('data-def')));
+    el.setAttribute('aria-describedby', 'gl-tip');
+    place();
+    tip.classList.add('is-on');
+  }
+  function hide() {
+    clearTimeout(hideTimer);
+    if (cur) { cur.removeAttribute('aria-describedby'); }
+    cur = null; pinned = false;
+    tip.classList.remove('is-on');
+  }
+  function later() { clearTimeout(hideTimer); hideTimer = setTimeout(hide, 150); }
+  function place() {
+    if (!cur) { return; }
+    var r = cur.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 8;
+    var top = r.bottom + gap;
+    if (top + h > window.innerHeight - gap && r.top - gap - h > gap) { top = r.top - gap - h; }
+    var left = Math.max(gap, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - gap));
+    tip.style.top = top + 'px';
+    tip.style.left = left + 'px';
+  }
+})();
+</script>

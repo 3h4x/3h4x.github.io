@@ -1,0 +1,140 @@
+<figure class="dg qpa" data-qpa>
+  <div class="qpa-scroll"><svg class="qpa-svg" viewBox="0 0 760 250" role="img" aria-labelledby="qpa-title qpa-desc">
+    <title id="qpa-title">The path of one sentence through Qwen3-0.6B</title>
+    <desc id="qpa-desc">The text "Luke, I am your" becomes five tokens, then five vectors of 1,024 numbers. The vectors pass through 28 identical layers, each adding attention and MLP output to the residual stream. The last token's vector is normalised, compared with all 151,936 token rows, and turned into probabilities: " friend" at 6.2%, ahead of " father" at 2.1%.</desc>
+    <path class="qpa-track" d="M60,96 H700"/>
+    <path class="qpa-trail" d="M60,96 H60"/>
+    <path class="qpa-loop" d="M352,96 C352,30 408,30 408,96"/>
+    <text class="qpa-count" x="380" y="26" text-anchor="middle"></text>
+    <g class="qpa-stations"></g>
+    <g class="qpa-chip"><rect x="-11" y="-11" width="22" height="22" rx="6"/></g>
+    <rect class="qpa-box" x="40" y="168" width="680" height="64" rx="10"/>
+    <text class="qpa-shape" x="380" y="197" text-anchor="middle"></text>
+    <text class="qpa-sub" x="380" y="219" text-anchor="middle"></text>
+  </svg></div>
+  <figcaption class="qpa-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.qpa{margin:1.75em 0 2em}
+.qpa-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.qpa-svg{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.qpa-track{fill:none;stroke:var(--dg-line);stroke-width:7;stroke-linecap:round}
+.qpa-trail{fill:none;stroke:var(--dg-blue);stroke-width:7;stroke-linecap:round;transition:d .6s}
+.qpa-loop{fill:none;stroke:var(--dg-stroke);stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round}
+.qpa-loop.is-on{stroke:var(--dg-blue);stroke-dasharray:none}
+.qpa-count{font-size:15px;font-weight:650;fill:var(--dg-blue)}
+.qpa-st circle{fill:var(--dg-surface);stroke:var(--dg-stroke-strong);stroke-width:3;transition:fill .35s,stroke .35s}
+.qpa-st text{font-size:15px;font-weight:500;fill:var(--dg-muted);transition:fill .35s}
+.qpa-st .qpa-st-sub{font-size:12.5px;font-weight:400;fill:var(--dg-faint)}
+.qpa-st.is-seen circle{fill:var(--dg-blue);stroke:var(--dg-blue)}
+.qpa-st.is-here text{fill:var(--dg-ink);font-weight:650}
+.qpa-st.is-end.is-seen circle{fill:var(--dg-green);stroke:var(--dg-green)}
+.qpa-chip rect{fill:var(--dg-amber-dot);stroke:var(--dg-surface);stroke-width:2.5}
+.qpa-chip{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.qpa-box{fill:var(--dg-panel);stroke:var(--dg-line)}
+.qpa-shape{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;fill:var(--dg-ink)}
+.qpa-sub{font-size:13.5px;fill:var(--dg-muted)}
+.qpa-status{margin:.6em auto 0;max-width:36em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var ST = [
+    { x: 60, name: 'text', sub: '' },
+    { x: 165, name: 'tokens', sub: 'tokenizer' },
+    { x: 270, name: 'vectors', sub: 'embedding' },
+    { x: 380, name: '28 layers', sub: 'attention + MLP' },
+    { x: 490, name: 'final norm', sub: 'last token' },
+    { x: 595, name: 'scores', sub: 'table, backwards' },
+    { x: 700, name: 'next token', sub: 'softmax' }
+  ];
+  var STEPS = [
+    { at: 0, shape: '"Luke, I am your"', sub: 'what you type', text: 'It starts as text. The model never sees letters.' },
+    { at: 1, shape: '[58347, 11, 358, 1079, 697]', sub: "'Luke'  ','  ' I'  ' am'  ' your'", text: 'The tokenizer cuts it into five known pieces and replaces each with its number in a list of 151,936.' },
+    { at: 2, shape: '5 x 1,024 numbers', sub: 'one row of the embedding table per token: the residual stream', text: 'Each number picks a row of 1,024 numbers from the embedding table. This matrix is the residual stream.' },
+    { at: 3, layers: true, shape: '5 x 1,024 numbers', sub: 'each layer reads the stream and adds to it', text: 'The same block runs 28 times: attention lets tokens look at earlier tokens, the MLP works on each one, and both add their result to the stream.' },
+    { at: 4, shape: '1 x 1,024 numbers', sub: "only the last token, ' your', predicts what comes next", text: "Only the last token's vector matters for the next word. It gets one final RMSNorm." },
+    { at: 5, shape: '151,936 scores', sub: 'a dot product with every row of the embedding table', text: 'It is compared with every row of the same embedding table, read backwards: one score per token.' },
+    { at: 6, shape: "' friend'  6.2%    ' best'  3.1%    ' teacher'  2.5%    ' father'  2.1%", sub: 'softmax turns scores into probabilities', text: 'Softmax turns the scores into probabilities. " friend" wins with 6.2%; " father" is fourth with 2.1%.' }
+  ];
+  var FINAL = 'Text becomes 5 tokens, then 5 vectors of 1,024 numbers; 28 layers add to them; the last vector is scored against all 151,936 tokens, and " friend" wins with 6.2%, ahead of " father" at 2.1%.';
+
+  function init(fig) {
+    var svg = fig.querySelector('svg');
+    var g = svg.querySelector('.qpa-stations');
+    var trail = svg.querySelector('.qpa-trail');
+    var chip = svg.querySelector('.qpa-chip');
+    var loop = svg.querySelector('.qpa-loop');
+    var count = svg.querySelector('.qpa-count');
+    var shape = svg.querySelector('.qpa-shape');
+    var sub = svg.querySelector('.qpa-sub');
+    var status = fig.querySelector('.qpa-status');
+    var nodes = ST.map(function (s, i) {
+      var n = document.createElementNS(NS, 'g');
+      n.setAttribute('class', 'qpa-st' + (i === ST.length - 1 ? ' is-end' : ''));
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', s.x); c.setAttribute('cy', 96); c.setAttribute('r', 11);
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', s.x); t.setAttribute('y', 132); t.setAttribute('text-anchor', 'middle'); t.textContent = s.name;
+      var u = document.createElementNS(NS, 'text');
+      u.setAttribute('x', s.x); u.setAttribute('y', 150); u.setAttribute('text-anchor', 'middle');
+      u.setAttribute('class', 'qpa-st-sub'); u.textContent = s.sub;
+      n.appendChild(c); n.appendChild(t); n.appendChild(u); g.appendChild(n);
+      return n;
+    });
+
+    function show(k, layer) {
+      var s = STEPS[k], x = ST[s.at].x;
+      trail.setAttribute('d', 'M60,96 H' + x);
+      chip.style.transform = 'translate(' + x + 'px,96px)';
+      nodes.forEach(function (n, i) {
+        n.classList.toggle('is-seen', i <= s.at);
+        n.classList.toggle('is-here', i === s.at);
+      });
+      loop.classList.toggle('is-on', s.at >= 3);
+      count.textContent = s.at === 3 ? 'layer ' + (layer || 28) + ' of 28' : (s.at > 3 ? 'x28' : '');
+      shape.textContent = s.shape; sub.textContent = s.sub;
+    }
+    function say(t) {
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
+    }
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { show(STEPS.length - 1); status.textContent = FINAL; return; }
+
+    var k = 0, layer = 0, timer = null, visible = false;
+    function tick() {
+      timer = null;
+      if (!visible) return;
+      if (k >= STEPS.length) { k = 0; }
+      var s = STEPS[k];
+      if (s.layers) {
+        if (layer === 0) { say(s.text); }
+        layer++;
+        show(k, layer);
+        if (layer < 28) { timer = setTimeout(tick, 150); return; }
+        layer = 0; k++;
+        timer = setTimeout(tick, 2600);
+        return;
+      }
+      show(k); say(s.text); k++;
+      timer = setTimeout(tick, k >= STEPS.length ? 6000 : 3000);
+    }
+    show(0); status.textContent = STEPS[0].text;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && !timer) timer = setTimeout(tick, 1500);
+      }, { threshold: .35 }).observe(fig);
+    } else { show(STEPS.length - 1); status.textContent = FINAL; }
+  }
+
+  document.querySelectorAll('[data-qpa]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
