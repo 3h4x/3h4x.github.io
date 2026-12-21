@@ -4,7 +4,7 @@ Part 1 of the "inside a small model" series. No torch, no transformers:
 read the weights file by hand, run the 28 layers, pick the next token.
 
     pip install numpy==2.5.5 tokenizers==0.23.3 huggingface_hub==2.8.0
-    python 2026-12-17-qwen3-from-scratch.py "Luke, I am your"
+    python 2026-12-21-qwen3-from-scratch.py "Luke, I am your"
 
 Pass --lens to print what the model would answer after each layer and where
 the last token's attention goes; add --watch=" father" to follow one token.

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Inside a small model, part 1: one sentence through Qwen3-0.6B, in numpy"
+date: 2026-12-21 17:00:00 +0100
 categories: tech
 tags: [ai, llm, transformers, qwen, numpy, interpretability, machine-learning, inside-a-small-model]
 comments: True
@@ -19,13 +20,13 @@ The model is **Qwen3-0.6B**: 596 million parameters, small enough to poke at on 
 - **Part 1 (this one):** the whole path from text to the next token, written from scratch, plus a first look inside.
 - **Next parts:** attention up close (what each head looks at, and why most of it goes to the first token), the MLP layers and where facts seem to live, and switching parts off to see what breaks.
 
-The code for this part is a single file, [`scripts/2026-12-17-qwen3-from-scratch.py`](https://github.com/3h4x/3h4x.github.io/blob/master/scripts/2026-12-17-qwen3-from-scratch.py). The model itself uses nothing but numpy; `tokenizers` turns text into numbers and `huggingface_hub` downloads the files.
+The code for this part is a single file, [`scripts/2026-12-21-qwen3-from-scratch.py`](https://github.com/3h4x/3h4x.github.io/blob/master/scripts/2026-12-21-qwen3-from-scratch.py). The model itself uses nothing but numpy; `tokenizers` turns text into numbers and `huggingface_hub` downloads the files.
 
 ```sh
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install numpy==2.5.5 tokenizers==0.23.3 huggingface_hub==2.8.0
-python scripts/2026-12-17-qwen3-from-scratch.py "Luke, I am your"
-python scripts/2026-12-17-qwen3-from-scratch.py "Luke, I am your" --lens --watch=" father"
+python scripts/2026-12-21-qwen3-from-scratch.py "Luke, I am your"
+python scripts/2026-12-21-qwen3-from-scratch.py "Luke, I am your" --lens --watch=" father"
 ```
 
 You need Python 3.12 or newer and about 5 GB of free memory; the first run downloads the model, 1.5 GB. The versions are pinned because these libraries change their interfaces between major releases. On my laptop the first command takes about 20 seconds and prints the tokens, the top five answers and a greedy continuation. The second takes under a minute and also prints what the model would answer after each layer and where its attention goes, the two tables behind the last sections of this post.
