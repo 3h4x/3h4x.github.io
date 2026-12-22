@@ -98,7 +98,14 @@
       count.textContent = s.at === 3 ? 'layer ' + (layer || 28) + ' of 28' : (s.at > 3 ? 'x28' : '');
       shape.textContent = s.shape; sub.textContent = s.sub;
     }
+    var said = '', hold = false;
+    // A step stays on screen as long as its sentence takes to read: 3 s to 8 s, the last one 1.5 s longer.
+    // The animation waits while the pointer is over the figure.
+    function readMs(t, last) { return Math.min(8000, Math.max(3000, 1000 + 50 * (t || '').length)) + (last ? 1500 : 0); }
+    fig.addEventListener('mouseenter', function () { hold = true; });
+    fig.addEventListener('mouseleave', function () { hold = false; });
     function say(t) {
+      said = t;
       status.style.opacity = 0;
       setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
     }
@@ -109,6 +116,7 @@
     var k = 0, layer = 0, timer = null, visible = false;
     function tick() {
       timer = null;
+      if (hold && visible) { timer = setTimeout(tick, 400); return; }
       if (!visible) return;
       if (k >= STEPS.length) { k = 0; }
       var s = STEPS[k];
@@ -118,11 +126,11 @@
         show(k, layer);
         if (layer < 28) { timer = setTimeout(tick, 150); return; }
         layer = 0; k++;
-        timer = setTimeout(tick, 2600);
+        timer = setTimeout(tick, readMs(s.text));
         return;
       }
       show(k); say(s.text); k++;
-      timer = setTimeout(tick, k >= STEPS.length ? 6000 : 3000);
+      timer = setTimeout(tick, readMs(said, k >= STEPS.length));
     }
     show(0); status.textContent = STEPS[0].text;
     if ('IntersectionObserver' in window) {

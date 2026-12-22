@@ -135,16 +135,23 @@
       }
     }
 
+    var said = '', hold = false;
+    // A step stays on screen as long as its sentence takes to read: 3 s to 8 s, the last one 1.5 s longer.
+    // The animation waits while the pointer is over the figure.
+    function readMs(t, last) { return Math.min(8000, Math.max(3000, 1000 + 50 * (t || '').length)) + (last ? 1500 : 0); }
+    fig.addEventListener('mouseenter', function () { hold = true; });
+    fig.addEventListener('mouseleave', function () { hold = false; });
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var timer = null, visible = false, auto = !reduce, i = 0;
     function stop() { auto = false; if (timer) { clearTimeout(timer); timer = null; } }
     function tick() {
       timer = null;
+      if (hold && visible) { timer = setTimeout(tick, 400); return; }
       if (!auto || !visible) return;
       show(i);
-      var wait = NOTES[i] ? 2600 : 420;
+      var wait = NOTES[i] ? readMs(NOTES[i]) : 420;
       i++;
-      if (i >= N) { i = 0; wait = 6000; }
+      if (i >= N) { i = 0; wait = Math.max(wait, 6000); }
       timer = setTimeout(tick, wait);
     }
     if (reduce) {

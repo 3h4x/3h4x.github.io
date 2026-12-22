@@ -77,7 +77,14 @@
       sc.textContent = (Math.abs(score) < .005 ? 0 : score).toFixed(2);
       sc.classList.toggle('is-neg', score < 0);
     }
+    var said = '', hold = false;
+    // A step stays on screen as long as its sentence takes to read: 3 s to 8 s, the last one 1.5 s longer.
+    // The animation waits while the pointer is over the figure.
+    function readMs(t, last) { return Math.min(8000, Math.max(3000, 1000 + 50 * (t || '').length)) + (last ? 1500 : 0); }
+    fig.addEventListener('mouseenter', function () { hold = true; });
+    fig.addEventListener('mouseleave', function () { hold = false; });
     function say(t) {
+      said = t;
       status.style.opacity = 0;
       setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
     }
@@ -98,13 +105,14 @@
     var i = 0, timer = null, visible = false, busy = false;
     function tick() {
       timer = null;
+      if (hold && visible) { timer = setTimeout(tick, 400); return; }
       if (!visible || busy) return;
       var st = STEPS[i];
       busy = true;
       move(st, function () {
         busy = false; label(st); say(st.text);
         i = (i + 1) % STEPS.length;
-        timer = setTimeout(tick, i === 0 ? 6500 : 4200);
+        timer = setTimeout(tick, readMs(said, i === 0));
       });
     }
     draw(0, 0); label({ m: 0, n: 0 }); status.textContent = 'Both vectors start as [1, 0], pointing right.';

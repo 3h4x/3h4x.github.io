@@ -82,7 +82,14 @@
         });
       });
     }
+    var said = '', hold = false;
+    // A step stays on screen as long as its sentence takes to read: 3 s to 8 s, the last one 1.5 s longer.
+    // The animation waits while the pointer is over the figure.
+    function readMs(t, last) { return Math.min(8000, Math.max(3000, 1000 + 50 * (t || '').length)) + (last ? 1500 : 0); }
+    fig.addEventListener('mouseenter', function () { hold = true; });
+    fig.addEventListener('mouseleave', function () { hold = false; });
     function say(t) {
+      said = t;
       status.style.opacity = 0;
       setTimeout(function () { status.textContent = t; status.style.opacity = 1; }, 220);
     }
@@ -93,10 +100,11 @@
     var i = 0, timer = null, visible = false;
     function tick() {
       timer = null;
+      if (hold && visible) { timer = setTimeout(tick, 400); return; }
       if (!visible) return;
       if (i >= STEPS.length) { i = 0; apply({ bar: 'all', upto: 0 }); timer = setTimeout(tick, 900); return; }
       apply(STEPS[i]); say(STEPS[i].text); i++;
-      timer = setTimeout(tick, i >= STEPS.length ? 6000 : 3200);
+      timer = setTimeout(tick, readMs(said, i >= STEPS.length));
     }
     apply({ bar: 'all', upto: 0 });
     if ('IntersectionObserver' in window) {
