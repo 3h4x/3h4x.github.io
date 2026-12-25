@@ -1,0 +1,110 @@
+<figure class="dg kte" data-kte>
+  <div class="kte-tabs" role="group" aria-label="What to compare">
+    <button type="button" class="kte-tab is-on" aria-pressed="true" data-view="s">what it learned (S)</button>
+    <button type="button" class="kte-tab" aria-pressed="false" data-view="e">what the leaderboard ranks (E15)</button>
+  </div>
+  <div class="kte-bars" role="img" aria-label="Five models trained on the same 30 million tokens. Score S above chance on the standard evaluation sets: 2.96 for 2.3 million parameters, 1.64 for 886 thousand, 1.56 for 339 thousand, 1.73 for Kotlet with 112 thousand, 0.39 for 9 thousand. Efficiency E15: 42, 62, 153, 517 and 1,454."></div>
+  <figcaption class="kte-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.kte{margin:1.75em 0 2em;padding:1.1em 1.2em 1em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.kte-tabs{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;margin-bottom:1.1em}
+.kte-tab{font:inherit;font-size:14px;font-weight:600;padding:.3em .9em;border-radius:1em;border:1px solid var(--dg-stroke);background:var(--dg-surface);color:var(--dg-muted);cursor:pointer}
+.kte-tab.is-on{background:var(--dg-blue);border-color:var(--dg-blue);color:var(--dg-on-color)}
+.kte-row{display:grid;grid-template-columns:9.5em 1fr;align-items:center;gap:.7em;margin:.55em 0}
+.kte-label{font-size:14px;color:var(--dg-muted);text-align:right;white-space:nowrap;line-height:1.25}
+.kte-label b{color:var(--dg-ink);font-weight:650}
+.kte-track{position:relative;height:28px}
+.kte-bar{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--dg-stroke-strong);transition:width .8s cubic-bezier(.4,0,.2,1),background .5s}
+.kte-row.is-us .kte-bar{background:var(--dg-blue)}
+.kte[data-view="e"] .kte-bar{background:var(--dg-amber-dot)}
+.kte[data-view="e"] .kte-row.is-us .kte-bar{background:var(--dg-amber)}
+.kte-val{position:absolute;top:50%;transform:translateY(-50%);padding-left:.45em;font-size:15px;font-weight:650;color:var(--dg-ink);white-space:nowrap;transition:left .8s cubic-bezier(.4,0,.2,1)}
+.kte-row.is-us .kte-bar{box-shadow:inset 0 0 0 2px var(--dg-ink)}
+@media (max-width:560px){.kte-row{grid-template-columns:1fr;gap:.2em;margin:.7em 0}.kte-label{text-align:left}.kte-track{margin-right:3.2em}}
+.kte-note{margin:.4em 0 0;text-align:center;font-size:13px;color:var(--dg-faint);min-height:1.3em}
+.kte-status{margin:.8em auto 0;max-width:34em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+@media (prefers-reduced-motion:reduce){.kte-bar,.kte-val,.kte-status{transition:none}}
+</style>
+<script>
+(function () {
+  var MODELS = [
+    { label: '2.3M parameters', s: 2.96, e: 42.2 },
+    { label: '886K parameters', s: 1.64, e: 61.9 },
+    { label: '339K parameters', s: 1.56, e: 153.3 },
+    { label: '<b>Kotlet</b>, 112K', s: 1.73, e: 516.8, us: true },
+    { label: '9K parameters', s: 0.39, e: 1453.9 }
+  ];
+  var VIEWS = {
+    s: { text: 'Same 30 million tokens: the 9K model is at chance, the others score between 1.5 and 3, and one standard error is 0.9.',
+         note: 'S on the standard evaluation sets (0 = guessing)' },
+    e: { text: 'Divide by parameters × tokens and the models line up by size, smallest first: the 9K model, which scores like guessing, ranks highest.',
+         note: 'bar length on a logarithmic scale: each extra fifth of the width is ten times more' }
+  };
+
+  function init(fig) {
+    var bars = fig.querySelector('.kte-bars');
+    var status = fig.querySelector('.kte-status');
+    var tabs = [].slice.call(fig.querySelectorAll('.kte-tab'));
+    var rows = MODELS.map(function (m) {
+      var row = document.createElement('div'); row.className = 'kte-row' + (m.us ? ' is-us' : '');
+      var l = document.createElement('div'); l.className = 'kte-label'; l.innerHTML = m.label;
+      var tr = document.createElement('div'); tr.className = 'kte-track';
+      var b = document.createElement('div'); b.className = 'kte-bar';
+      var v = document.createElement('div'); v.className = 'kte-val';
+      tr.appendChild(b); tr.appendChild(v); row.appendChild(l); row.appendChild(tr); bars.appendChild(row);
+      return { bar: b, val: v };
+    });
+    var note = document.createElement('p'); note.className = 'kte-note'; bars.appendChild(note);
+
+    function show(view) {
+      fig.dataset.view = view;
+      tabs.forEach(function (t) {
+        var on = t.dataset.view === view;
+        t.classList.toggle('is-on', on); t.setAttribute('aria-pressed', on);
+      });
+      rows.forEach(function (r, i) {
+        var m = MODELS[i], pct;
+        if (view === 's') { pct = m.s / 3 * 80; r.val.textContent = m.s.toFixed(2); }
+        else { pct = Math.log10(m.e) / 4 * 80; r.val.textContent = Math.round(m.e).toLocaleString('en-US'); }
+        r.bar.style.width = pct + '%'; r.val.style.left = pct + '%';
+      });
+      note.textContent = VIEWS[view].note;
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = VIEWS[view].text; status.style.opacity = 1; }, 220);
+    }
+
+    var auto = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var timer = null, visible = false, cur = 's';
+    function tick() {
+      timer = null;
+      if (!auto || !visible) return;
+      cur = cur === 's' ? 'e' : 's';
+      show(cur);
+      timer = setTimeout(tick, 6500);
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        auto = false; if (timer) clearTimeout(timer);
+        cur = t.dataset.view; show(cur);
+      });
+    });
+
+    show('s');
+    if (!auto) setTimeout(function () { status.textContent = 'Here S: the 9K model is at chance and the 2.3M model scores highest; the E15 tab ranks them by size instead, the 9K model first and the 2.3M model last.'; }, 300);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && auto && !timer) timer = setTimeout(tick, 5000);
+      }, { threshold: .35 }).observe(fig);
+    }
+  }
+
+  document.querySelectorAll('[data-kte]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>

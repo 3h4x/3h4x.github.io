@@ -77,3 +77,19 @@ logits:
 post-training:
   term: trained further
   def: "After learning from raw text (pre-training), a model is trained on conversations and feedback so it answers like an assistant. The model before that step is called the base model."
+
+chance-level:
+  term: chance level
+  def: "The score of picking an answer at random: 25% on a four-option question, 50% on a two-option one. Anything near it means the model knows nothing useful for the test."
+
+acc-norm:
+  term: acc_norm
+  def: "Accuracy where each answer's total log-probability is divided by its length in characters before the highest one is picked, so long answers are not penalised just for having more tokens."
+
+bigram:
+  term: bigram table
+  def: "A table that counts, for every token, which token came right after it in the training text. Turned into probabilities, it is the simplest model of language that looks at any context at all."
+
+dev-set:
+  term: dev set
+  def: "Questions kept for choosing settings during development, separate from the test set that gives the final score, so the final score is not tuned to its own questions."

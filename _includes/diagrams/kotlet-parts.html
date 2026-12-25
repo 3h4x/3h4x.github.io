@@ -1,0 +1,136 @@
+<figure class="dg kpt" data-kpt>
+  <div class="kpt-tabs" role="group" aria-label="Which questions">
+    <button type="button" class="kpt-tab is-on" aria-pressed="true" data-view="dev">our dev set</button>
+    <button type="button" class="kpt-tab" aria-pressed="false" data-view="std">standard evaluation sets</button>
+  </div>
+  <div class="kpt-legend"><span class="kpt-key kpt-key-t"></span>count table (which token follows which) <span class="kpt-key kpt-key-k"></span>Kotlet, mean of 3 seeds</div>
+  <div class="kpt-bars" role="img" aria-label="Points above chance per test. On our dev set: HellaSwag 3.4 for the count table and 4.4 for Kotlet, ARC 1.8 and 3.1, PIQA 1.2 and 0.5, S 2.12 and 2.67. On the standard evaluation sets: HellaSwag 0.3 and 0.9, ARC 2.9 and 3.0, PIQA minus 2.7 and 1.3, S 0.18 and 1.73."></div>
+  <figcaption class="kpt-status"></figcaption>
+</figure>
+<style>
+.dg{--dg-ink:#1d2433;--dg-text:#3a4352;--dg-muted:#6a7383;--dg-faint:#8a93a3;--dg-line:#dde1e8;--dg-surface:#fff;--dg-panel:#f3f5f9;--dg-stroke:#c9d0db;--dg-stroke-strong:#9aa4b5;--dg-blue:#2b59c3;--dg-blue-soft:#e8eefb;--dg-blue-panel:#f4f7fe;--dg-green:#2f9e58;--dg-green-soft:#e2f3e8;--dg-green-text:#23794a;--dg-red:#d1453b;--dg-red-soft:#fbe7e5;--dg-red-text:#b2342b;--dg-amber:#a8741a;--dg-amber-dot:#d39a2c;--dg-amber-line:#e2b867;--dg-amber-soft:#fdf1dc;--dg-on-color:#fff}
+[data-theme="dark"] .dg{--dg-ink:#e6e9ef;--dg-text:#c9d1d9;--dg-muted:#9aa3b2;--dg-faint:#7d8696;--dg-line:#2e3342;--dg-surface:#22253a;--dg-panel:#1f2232;--dg-stroke:#3a4052;--dg-stroke-strong:#5b6478;--dg-blue:#5b86ee;--dg-blue-soft:#26304d;--dg-blue-panel:#232b45;--dg-green:#3fa865;--dg-green-soft:#1f3a2b;--dg-green-text:#86d6a4;--dg-red:#dd5b51;--dg-red-soft:#3d2224;--dg-red-text:#f19a92;--dg-amber:#e0a84a;--dg-amber-dot:#e0a84a;--dg-amber-line:#9a7330;--dg-amber-soft:#3a3020;--dg-on-color:#fff}
+
+.kpt{margin:1.75em 0 2em;padding:1.1em 1.2em 1em;border:1px solid var(--dg-line);border-radius:12px;background:var(--dg-panel)}
+.kpt-tabs{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;margin-bottom:.8em}
+.kpt-tab{font:inherit;font-size:14px;font-weight:600;padding:.3em .9em;border-radius:1em;border:1px solid var(--dg-stroke);background:var(--dg-surface);color:var(--dg-muted);cursor:pointer}
+.kpt-tab.is-on{background:var(--dg-blue);border-color:var(--dg-blue);color:var(--dg-on-color)}
+.kpt-legend{text-align:center;font-size:13px;color:var(--dg-muted);margin-bottom:.6em}
+.kpt-key{display:inline-block;width:.9em;height:.9em;border-radius:2px;vertical-align:-.1em;margin:0 .3em 0 .8em}
+.kpt-key-t{background:var(--dg-stroke-strong)}
+.kpt-key-k{background:var(--dg-blue)}
+.kpt-row{display:grid;grid-template-columns:7em 1fr;align-items:center;gap:.7em;margin:.7em 0}
+.kpt-row.is-s{border-top:1px solid var(--dg-line);padding-top:.7em}
+.kpt-label{font-size:14px;color:var(--dg-muted);text-align:right;line-height:1.25}
+.kpt-row.is-s .kpt-label{color:var(--dg-ink);font-weight:650}
+.kpt-pair{position:relative}
+.kpt-track{position:relative;height:18px;margin:3px 0}
+.kpt-zero{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--dg-faint)}
+.kpt-bar{position:absolute;top:0;bottom:0;border-radius:3px;transition:left .8s cubic-bezier(.4,0,.2,1),width .8s cubic-bezier(.4,0,.2,1)}
+.kpt-bar.t{background:var(--dg-stroke-strong)}
+.kpt-bar.k{background:var(--dg-blue)}
+.kpt-val{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-weight:650;color:var(--dg-ink);white-space:nowrap;transition:left .8s cubic-bezier(.4,0,.2,1)}
+.kpt-axis{display:grid;grid-template-columns:7em 1fr;gap:.7em;font-size:12px;color:var(--dg-faint)}
+.kpt-ticks{position:relative;height:1.3em}
+.kpt-ticks span{position:absolute;transform:translateX(-50%)}
+@media (max-width:560px){.kpt-row,.kpt-axis{grid-template-columns:1fr;gap:.2em}.kpt-label{text-align:left}.kpt-axis>div:first-child{display:none}}
+.kpt-note{margin:.5em 0 0;text-align:center;font-size:13px;color:var(--dg-faint)}
+.kpt-status{margin:.8em auto 0;max-width:34em;min-height:3em;text-align:center;font-size:16px;line-height:1.5;color:var(--dg-text);transition:opacity .25s}
+@media (prefers-reduced-motion:reduce){.kpt-bar,.kpt-val,.kpt-status{transition:none}}
+</style>
+<script>
+(function () {
+  var LO = -4, HI = 5;
+  var ROWS = [
+    { label: 'HellaSwag', dev: [3.40, 4.40], std: [0.31, 0.88] },
+    { label: 'ARC (both)', dev: [1.80, 3.13], std: [2.93, 3.01] },
+    { label: 'PIQA', dev: [1.16, 0.47], std: [-2.72, 1.31] },
+    { label: 'S (mean)', dev: [2.12, 2.67], std: [0.18, 1.73], s: true }
+  ];
+  var VIEWS = {
+    dev: { text: 'On our dev set, built from the tests\' training questions, the count table gets most of Kotlet\'s score, and HellaSwag gives both the most points.',
+           note: 'points above chance (0 = guessing); one standard error: HellaSwag 0.6, ARC 1.1, PIQA 1.0' },
+    std: { text: 'On the standard sets HellaSwag drops to chance for both. ARC stays: the table gets as much there as Kotlet. Only PIQA, the noisiest test, separates them.',
+           note: 'points above chance (0 = guessing); one standard error: HellaSwag 0.6, ARC 1.0, PIQA 2.3' }
+  };
+  function x(v) { return (v - LO) / (HI - LO) * 100; }
+
+  function init(fig) {
+    var bars = fig.querySelector('.kpt-bars');
+    var status = fig.querySelector('.kpt-status');
+    var tabs = [].slice.call(fig.querySelectorAll('.kpt-tab'));
+    var rows = ROWS.map(function (r) {
+      var row = document.createElement('div'); row.className = 'kpt-row' + (r.s ? ' is-s' : '');
+      var l = document.createElement('div'); l.className = 'kpt-label'; l.textContent = r.label;
+      var pair = document.createElement('div'); pair.className = 'kpt-pair';
+      var z = document.createElement('div'); z.className = 'kpt-zero'; z.style.left = x(0) + '%'; pair.appendChild(z);
+      var out = ['t', 'k'].map(function (c) {
+        var tr = document.createElement('div'); tr.className = 'kpt-track';
+        var b = document.createElement('div'); b.className = 'kpt-bar ' + c;
+        var v = document.createElement('div'); v.className = 'kpt-val';
+        tr.appendChild(b); tr.appendChild(v); pair.appendChild(tr);
+        return { bar: b, val: v };
+      });
+      row.appendChild(l); row.appendChild(pair); bars.appendChild(row);
+      return out;
+    });
+    var axis = document.createElement('div'); axis.className = 'kpt-axis';
+    var ticks = document.createElement('div'); ticks.className = 'kpt-ticks';
+    [-4, -2, 0, 2, 4].forEach(function (t) {
+      var s = document.createElement('span'); s.style.left = x(t) + '%'; s.textContent = t; ticks.appendChild(s);
+    });
+    axis.appendChild(document.createElement('div')); axis.appendChild(ticks); bars.appendChild(axis);
+    var note = document.createElement('p'); note.className = 'kpt-note'; bars.appendChild(note);
+
+    function show(view) {
+      fig.dataset.view = view;
+      tabs.forEach(function (t) {
+        var on = t.dataset.view === view;
+        t.classList.toggle('is-on', on); t.setAttribute('aria-pressed', on);
+      });
+      ROWS.forEach(function (r, i) {
+        r[view].forEach(function (v, j) {
+          var el = rows[i][j], a = x(Math.min(0, v)), w = Math.abs(x(v) - x(0));
+          el.bar.style.left = a + '%'; el.bar.style.width = w + '%';
+          el.val.textContent = (v < 0 ? '−' : '') + Math.abs(v).toFixed(r.s ? 2 : 1);
+          el.val.style.left = v < 0 ? 'calc(' + a + '% - 3.2em)' : 'calc(' + x(v) + '% + .35em)';
+        });
+      });
+      note.textContent = VIEWS[view].note;
+      status.style.opacity = 0;
+      setTimeout(function () { status.textContent = VIEWS[view].text; status.style.opacity = 1; }, 220);
+    }
+
+    var auto = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var timer = null, visible = false, cur = 'dev';
+    function tick() {
+      timer = null;
+      if (!auto || !visible) return;
+      cur = cur === 'dev' ? 'std' : 'dev';
+      show(cur);
+      timer = setTimeout(tick, 8000);
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        auto = false; if (timer) clearTimeout(timer);
+        cur = t.dataset.view; show(cur);
+      });
+    });
+
+    if (!auto) {
+      show('std');
+      setTimeout(function () { status.textContent = 'On the dev set a count table seemed to get most of Kotlet\'s score; on the standard sets HellaSwag is at chance for both, ARC is the same for both, and only the noisy PIQA test separates them.'; }, 300);
+    } else show('dev');
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && auto && !timer) timer = setTimeout(tick, 6500);
+      }, { threshold: .35 }).observe(fig);
+    }
+  }
+
+  document.querySelectorAll('[data-kpt]').forEach(function (fig) {
+    if (!fig.dataset.ready) { fig.dataset.ready = '1'; init(fig); }
+  });
+})();
+</script>
